@@ -1,0 +1,16 @@
+pkgname=redvision-oobe
+pkgver=1.0
+pkgrel=1
+pkgdesc="Windows 11 style Out-Of-Box Experience for Redvision OS"
+arch=('any')
+url="https://github.com/RedvisionOS-Linux"
+license=('GPL3')
+depends=('python' 'python-pyqt6' 'networkmanager' 'plasma-desktop')
+source=()
+
+package() {
+    install -Dm755 "$startdir/src/redvision-oobe" "$pkgdir/usr/bin/redvision-oobe"
+    install -Dm644 "$startdir/src/redvision-oobe.py" "$pkgdir/usr/share/redvision-oobe/redvision-oobe.py"
+    install -Dm644 "$startdir/src/redvision-oobe.desktop" "$pkgdir/usr/share/applications/redvision-oobe.desktop"
+    install -Dm644 "$startdir/src/redvision-oobe.desktop" "$pkgdir/etc/skel/.config/autostart/redvision-oobe.desktop"
+}
