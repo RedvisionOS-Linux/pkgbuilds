@@ -1,0 +1,14 @@
+pkgname=redvision-settings
+pkgver=1.2
+pkgrel=1
+pkgdesc="Default KDE Plasma panel layout, themes and terminal config for Redvision OS"
+arch=('any')
+url="https://github.com/RedvisionOS-Linux"
+license=('MIT')
+depends=('redvision-os-release' 'redvision-plasmoids' 'starship')
+source=()
+
+package() {
+    mkdir -p "$pkgdir/etc/skel"
+    cp -a "$startdir/skel/." "$pkgdir/etc/skel/"
+}
