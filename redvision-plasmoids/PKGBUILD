@@ -1,5 +1,5 @@
 pkgname=redvision-plasmoids
-pkgver=1.0
+pkgver=1.1
 pkgrel=1
 pkgdesc="Custom Windows 11 style plasmoids for Redvision OS"
 arch=('any')

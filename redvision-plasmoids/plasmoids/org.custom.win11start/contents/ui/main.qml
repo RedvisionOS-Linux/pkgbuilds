@@ -1,4 +1,5 @@
 import QtQuick
+import QtCore
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
 import org.kde.plasma.plasmoid
@@ -17,9 +18,13 @@ PlasmoidItem {
     property string searchQuery: ""
     property string selectedCategory: "Все"
     property string hoverHint: ""
+    property string currentUserName: "User"
 
     property int dragFromIndex: -1
     property int dragHoverIndex: -1
+
+    readonly property string appsScriptPath: Qt.resolvedUrl("../scripts/win11-start-apps.py").toString().replace("file://", "")
+    readonly property string defaultStartIcon: Qt.resolvedUrl("redvision.svg").toString()
 
     readonly property int currentPreset: Plasmoid.configuration.layoutPreset
     readonly property string presetTitle: {
@@ -74,6 +79,10 @@ PlasmoidItem {
             if (c && cats.indexOf(c) === -1) cats.push(c)
         }
         return cats
+    }
+
+    function reloadApps() {
+        appLoader.connectSource("python3 '" + appsScriptPath + "' --ts=" + Date.now())
     }
 
     function savePinned(list) {
@@ -143,7 +152,19 @@ PlasmoidItem {
                 } catch (e) {}
             }
         }
-        Component.onCompleted: connectSource("$HOME/.local/bin/win11-start-apps.py")
+        Component.onCompleted: root.reloadApps()
+    }
+
+    Plasma5Support.DataSource {
+        id: userInfoLoader
+        engine: "executable"
+        connectedSources: ["whoami"]
+        onNewData: (sourceName, data) => {
+            disconnectSource(sourceName)
+            if (data.stdout && data.stdout.trim() !== "") {
+                root.currentUserName = data.stdout.trim()
+            }
+        }
     }
 
     Plasma5Support.DataSource {
@@ -162,7 +183,7 @@ PlasmoidItem {
             searchQuery = ""
             showAllApps = false
             searchField.forceActiveFocus()
-            appLoader.connectSource("$HOME/.local/bin/win11-start-apps.py")
+            root.reloadApps()
         }
     }
 
@@ -196,7 +217,7 @@ PlasmoidItem {
             width: 22
             height: 22
             scale: startBtnArea.pressed ? 0.9 : 1.0
-            source: Plasmoid.configuration.buttonIcon || "start-here-kde"
+            source: Plasmoid.configuration.buttonIcon || root.defaultStartIcon
 
             Behavior on scale {
                 NumberAnimation { duration: 100 }
@@ -215,7 +236,6 @@ PlasmoidItem {
             anchors.margins: 16
             spacing: 12
 
-            // Верхняя панель: Поиск + Кнопка переключения пресетов ArcMenu
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 8
@@ -258,7 +278,6 @@ PlasmoidItem {
                 }
             }
 
-            // Основная рабочая область (меняется в зависимости от выбранного пресета)
             Item {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -274,7 +293,7 @@ PlasmoidItem {
                         visible: root.searchQuery.trim() === ""
 
                         PlasmaComponents.Label {
-                            text: root.showAllApps ? "Все приложения" : "Закреплённые"
+                            text: root.showAllApps ? "Все приложения (" + root.allApps.length + ")" : "Закреплённые"
                             font.pixelSize: 13
                             font.bold: true
                         }
@@ -289,7 +308,6 @@ PlasmoidItem {
                         }
                     }
 
-                    // Сетка закреплённых иконок с плавным Drag & Drop
                     Flickable {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -441,7 +459,6 @@ PlasmoidItem {
                         }
                     }
 
-                    // Список поиска или всех приложений
                     ListView {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -504,7 +521,7 @@ PlasmoidItem {
                     }
                 }
 
-                // ПРЕСЕТ 1: Windows 10 (Список слева + Красные плитки справа)
+                // ПРЕСЕТ 1: Windows 10
                 RowLayout {
                     anchors.fill: parent
                     visible: root.currentPreset === 1
@@ -612,7 +629,7 @@ PlasmoidItem {
                     }
                 }
 
-                // ПРЕСЕТ 2: Компактный (Категории слева + Приложения справа)
+                // ПРЕСЕТ 2: Компактный (Категории)
                 RowLayout {
                     anchors.fill: parent
                     visible: root.currentPreset === 2
@@ -708,7 +725,6 @@ PlasmoidItem {
                 }
             }
 
-            // Единая одиночная строка подсказки (никогда не склеивается в Plasma 6)
             Rectangle {
                 Layout.fillWidth: true
                 height: 22
@@ -724,7 +740,6 @@ PlasmoidItem {
                 }
             }
 
-            // Нижняя панель: Аватар + Профиль + Быстрые папки + Питание (без системных ToolTip)
             Rectangle {
                 visible: root.currentPreset !== 3
                 Layout.fillWidth: true
@@ -740,7 +755,6 @@ PlasmoidItem {
                     anchors.rightMargin: 8
                     spacing: 4
 
-                    // Аватар пользователя
                     Rectangle {
                         width: 28
                         height: 28
@@ -766,7 +780,7 @@ PlasmoidItem {
                     }
 
                     PlasmaComponents.Label {
-                        text: "dyagyatis"
+                        text: root.currentUserName
                         font.pixelSize: 12
                         font.bold: true
                         leftPadding: 4
@@ -774,7 +788,6 @@ PlasmoidItem {
 
                     Item { Layout.fillWidth: true }
 
-                    // Быстрые системные папки (одиночный hoverHint без склеивания)
                     QQC2.ToolButton {
                         icon.name: "user-home"
                         hoverEnabled: true
@@ -821,7 +834,6 @@ PlasmoidItem {
                         color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.15)
                     }
 
-                    // Кнопки управления питанием
                     QQC2.ToolButton {
                         icon.name: "system-lock-screen"
                         hoverEnabled: true
