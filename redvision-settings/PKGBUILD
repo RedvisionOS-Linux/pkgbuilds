@@ -1,11 +1,12 @@
 pkgname=redvision-settings
 pkgver=1.2
-pkgrel=3
+pkgrel=4
 pkgdesc="Default KDE Plasma panel layout, themes and terminal config for Redvision OS"
 arch=('any')
 url="https://github.com/RedvisionOS-Linux"
 license=('MIT')
 depends=('starship')
+install=redvision-settings.install
 source=('skel.tar.gz')
 sha256sums=('SKIP')
 
