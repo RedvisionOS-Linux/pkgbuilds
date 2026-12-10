@@ -1,0 +1,16 @@
+pkgname=redvision-installer
+pkgver=1.2
+pkgrel=2
+pkgdesc="Windows 11 style graphical OS installer for Redvision OS"
+arch=('any')
+url="https://github.com/RedvisionOS-Linux"
+license=('GPL3')
+depends=('python' 'python-pyqt6' 'parted' 'dosfstools' 'e2fsprogs' 'btrfs-progs' 'squashfs-tools' 'arch-install-scripts' 'os-prober')
+source=()
+
+package() {
+    install -Dm755 "$startdir/src/redvision-installer" "$pkgdir/usr/bin/redvision-installer"
+    install -Dm644 "$startdir/src/redvision-installer.py" "$pkgdir/usr/share/redvision-installer/redvision-installer.py"
+    install -Dm644 "$startdir/src/redvision-installer.desktop" "$pkgdir/usr/share/applications/redvision-installer.desktop"
+    install -Dm755 "$startdir/src/redvision-installer.desktop" "$pkgdir/etc/skel/Desktop/redvision-installer.desktop"
+}

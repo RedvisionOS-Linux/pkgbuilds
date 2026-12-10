@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Установить Redvision OS
+Name[en]=Install Redvision OS
+Comment=Мастер установки Redvision OS на диск
+Exec=redvision-installer
+Icon=system-software-install
+Terminal=false
+Categories=System;
