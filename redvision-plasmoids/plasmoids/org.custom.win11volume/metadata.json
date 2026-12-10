@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Custom" }],
+        "Category": "Multimedia",
+        "Description": "Windows 11 style Volume, App Mixer, Mic, MPRIS Player & Cava Visualizer",
+        "Icon": "audio-volume-high",
+        "Id": "org.custom.win11volume",
+        "Name": "Win11 Volume & Mixer",
+        "Version": "7.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

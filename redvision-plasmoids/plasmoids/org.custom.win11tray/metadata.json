@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Custom" }],
+        "Category": "System Information",
+        "Description": "Windows 11 style custom tray with realtime updates, drag and drop, and dbusmenu",
+        "Icon": "arrow-up",
+        "Id": "org.custom.win11tray",
+        "Name": "Win11 App Tray",
+        "Version": "24.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

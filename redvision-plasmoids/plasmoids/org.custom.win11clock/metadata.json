@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Custom" }],
+        "Category": "Date and Time",
+        "Description": "Windows 11 style two-line right-aligned clock and date with calendar popup",
+        "Icon": "preferences-system-time",
+        "Id": "org.custom.win11clock",
+        "Name": "Win11 Clock & Date",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

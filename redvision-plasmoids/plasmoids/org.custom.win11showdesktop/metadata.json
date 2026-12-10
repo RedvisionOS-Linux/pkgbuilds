@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Custom" }],
+        "Category": "Windows and Tasks",
+        "Description": "Windows 11 style Show Desktop edge strip",
+        "Icon": "user-desktop",
+        "Id": "org.custom.win11showdesktop",
+        "Name": "Win11 Show Desktop",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Custom" }],
+        "Category": "System Information",
+        "Description": "Compact Keyboard Layout Indicator",
+        "Icon": "input-keyboard",
+        "Id": "org.custom.keyboardcompact",
+        "Name": "Compact Keyboard Layout",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://kde.org"
+      xmlns:xsi="http://w3.org"
+      xsi:schemaLocation="http://kde.org
+      http://kde.org/kcfg.xsd" >
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="showSeconds" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="dateFormat" type="String">
+      <default>dd.MM.yyyy</default>
+    </entry>
+    <entry name="timeFontSize" type="Int">
+      <default>12</default>
+    </entry>
+    <entry name="dateFontSize" type="Int">
+      <default>11</default>
+    </entry>
+  </group>
+</kcfg>

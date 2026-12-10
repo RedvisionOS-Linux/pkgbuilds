@@ -1,0 +1,14 @@
+pkgname=redvision-plasmoids
+pkgver=1.0
+pkgrel=1
+pkgdesc="Custom Windows 11 style plasmoids for Redvision OS"
+arch=('any')
+url="https://github.com"
+license=('GPL3')
+depends=('plasma-desktop')
+source=()
+
+package() {
+    mkdir -p "$pkgdir/usr/share/plasma/plasmoids"
+    cp -a "$startdir/plasmoids/." "$pkgdir/usr/share/plasma/plasmoids/"
+}
