@@ -1,0 +1,14 @@
+pkgname=redvision-os-release
+pkgver=1.0
+pkgrel=1
+pkgdesc="Redvision OS identification files"
+arch=('any')
+url="https://github.com"
+license=('MIT')
+provides=('os-release')
+source=('os-release')
+sha256sums=('SKIP')
+
+package() {
+    install -Dm644 "$srcdir/os-release" "$pkgdir/usr/lib/os-release"
+}
