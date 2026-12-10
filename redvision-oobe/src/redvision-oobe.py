@@ -226,8 +226,7 @@ class RedvisionOOBE(QMainWindow):
         t0.setObjectName("PageTitle")
         l0.addWidget(t0)
         s0 = QLabel(
-            "Система успешно установлена на ваш компьютер.
-"
+            "Система успешно установлена на ваш компьютер.\n"
             "Давайте выполним быструю настройку сети, внешнего вида меню Пуск и базовых программ."
         )
         s0.setObjectName("PageSub")
