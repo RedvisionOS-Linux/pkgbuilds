@@ -218,7 +218,17 @@ class RedvisionInstaller(QMainWindow):
         nr = QHBoxLayout(); nr.addStretch()
         self.btn_back = QPushButton("Назад"); self.btn_back.clicked.connect(lambda: (self.stack.setCurrentIndex(max(0, self.stack.currentIndex()-1)), self.upd_ui())); nr.addWidget(self.btn_back)
         self.btn_next = QPushButton("Далее"); self.btn_next.setObjectName("PrimaryBtn"); self.btn_next.clicked.connect(self.go_next); nr.addWidget(self.btn_next)
-        rpl.addLayout(nr); rl.addWidget(rp); self.load_disks(); self.upd_ui()
+        rpl.addLayout(nr); rl.addWidget(rp); self.detect_gpu(); self.load_disks(); self.upd_ui()
+
+    def detect_gpu(self):
+        try:
+            out = subprocess.check_output(["lspci"], text=True, stderr=subprocess.DEVNULL).lower()
+            if "nvidia" in out:
+                self.combo_gpu.setCurrentIndex(0)
+            else:
+                self.combo_gpu.setCurrentIndex(1)
+        except Exception:
+            self.combo_gpu.setCurrentIndex(1)
 
     def load_disks(self):
         self.disk_table.setRowCount(0); self.disk_rows = []; self.combo_efi.clear(); self.combo_efi.addItem("Авто", "")
