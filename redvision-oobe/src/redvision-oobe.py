@@ -73,7 +73,7 @@ class RedvisionOOBE(QMainWindow):
             "4. Меню Пуск",
             "5. Игры и сеть",
             "6. Программы",
-            "7. Обслуживание"
+            "7. Твики и система", "8. Обслуживание"
         ]
         for idx, name in enumerate(tabs):
             btn = QPushButton(name)
@@ -237,6 +237,33 @@ class RedvisionOOBE(QMainWindow):
         l5.addStretch()
         self.stack.addWidget(p5)
 
+        # 7: Твики и система
+        p_tw = QWidget()
+        l_tw = QVBoxLayout(p_tw)
+        l_tw.setSpacing(10)
+        t_tw = QLabel("Системные твики и диагностика")
+        t_tw.setObjectName("PageTitle")
+        l_tw.addWidget(t_tw)
+
+        b_nosleep = QPushButton("⚡ Отключить сон и гибернацию ПК (режим десктопа)")
+        b_nosleep.clicked.connect(lambda: self.run_in_konsole("sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target"))
+        l_tw.addWidget(b_nosleep)
+
+        b_grub = QPushButton("🛠️ Пересобрать initramfs и меню GRUB (mkinitcpio + grub-mkconfig)")
+        b_grub.clicked.connect(lambda: self.run_in_konsole("sudo mkinitcpio -P && sudo grub-mkconfig -o /boot/grub/grub.cfg"))
+        l_tw.addWidget(b_grub)
+
+        b_orphans = QPushButton("🧹 Удалить неиспользуемые зависимости (pacman -Qtdq)")
+        b_orphans.clicked.connect(lambda: self.run_in_konsole("sudo pacman -Rns $(pacman -Qtdq)"))
+        l_tw.addWidget(b_orphans)
+
+        b_diag = QPushButton("📋 Сохранить диагностический отчёт на Рабочий стол")
+        b_diag.clicked.connect(lambda: self.run_in_konsole("fastfetch --pipe > ~/Desktop/redvision-report.txt && journalctl -p 3 -xb >> ~/Desktop/redvision-report.txt && echo 'Сохранено в ~/Desktop/redvision-report.txt'"))
+        l_tw.addWidget(b_diag)
+
+        l_tw.addStretch()
+        self.stack.addWidget(p_tw)
+
         # 6: Обслуживание
         p6 = QWidget()
         l6 = QVBoxLayout(p6)
@@ -249,6 +276,14 @@ class RedvisionOOBE(QMainWindow):
         b_clean = QPushButton("🧹 Очистить кэш пакетов (sudo pacman -Sc)")
         b_clean.clicked.connect(lambda: self.run_in_konsole("sudo pacman -Sc"))
         l6.addWidget(b_clean)
+
+        b_mirrors = QPushButton("⚡ Оптимизировать зеркала Arch Linux (РФ / Европа)")
+        b_mirrors.clicked.connect(lambda: self.run_in_konsole("sudo pacman -Sy --needed reflector && sudo reflector --country Russia,Germany,Finland --protocol https --latest 10 --sort rate --save /etc/pacman.d/mirrorlist"))
+        l6.addWidget(b_mirrors)
+
+        b_aur = QPushButton("📦 Установить помощник AUR (yay-bin)")
+        b_aur.clicked.connect(lambda: self.run_in_konsole("sudo pacman -Sy --needed git base-devel && rm -rf /tmp/yay-bin && git clone https://archlinux.org /tmp/yay-bin && cd /tmp/yay-bin && makepkg -si --noconfirm"))
+        l6.addWidget(b_aur)
         l6.addStretch()
         self.stack.addWidget(p6)
 
