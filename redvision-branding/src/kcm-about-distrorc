@@ -1,0 +1,6 @@
+[General]
+LogoPath=/usr/share/pixmaps/redvision-logo.svg
+Website=https://github.com
+Version=Rolling
+Variant=Plasma 6 Edition
+UseOSReleaseVersion=false

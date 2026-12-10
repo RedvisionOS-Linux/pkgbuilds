@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+Target = lsb-release
+
+[Action]
+Description = Restoring Redvision OS system branding...
+When = PostTransaction
+Exec = /bin/sh -c 'cp -f /usr/share/redvision-branding/os-release /usr/lib/os-release'

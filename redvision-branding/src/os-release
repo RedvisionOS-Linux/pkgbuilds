@@ -1,0 +1,11 @@
+NAME="Redvision OS"
+PRETTY_NAME="Redvision OS"
+ID=redvision
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="1;31"
+HOME_URL="https://github.com"
+DOCUMENTATION_URL="https://github.com"
+SUPPORT_URL="https://github.com"
+BUG_REPORT_URL="https://github.com"
+LOGO=redvision-logo
