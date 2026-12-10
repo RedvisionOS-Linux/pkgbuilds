@@ -1,6 +1,6 @@
 pkgname=redvision-oobe
 pkgver=2.2.0
-pkgrel=5
+pkgrel=6
 pkgdesc="Windows 11 style Out-Of-Box Experience for Redvision OS"
 arch=('any')
 url="https://github.com/RedvisionOS-Linux"

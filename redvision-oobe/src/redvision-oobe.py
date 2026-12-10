@@ -386,8 +386,17 @@ class RedvisionOOBE(QMainWindow):
         self.run_in_konsole(cmd)
 
     def setup_gpu_vulkan(self):
-        cmd = "sudo pacman -Sy --needed vulkan-icd-loader lib32-vulkan-icd-loader vulkan-tools"
-        self.run_in_konsole(cmd)
+        try:
+            gpu = subprocess.check_output(["lspci"], text=True, stderr=subprocess.DEVNULL).lower()
+        except Exception:
+            gpu = ""
+        if "nvidia" in gpu:
+            pkgs = "nvidia-settings lib32-nvidia-utils vulkan-icd-loader lib32-vulkan-icd-loader"
+        elif "amd" in gpu or "radeon" in gpu:
+            pkgs = "vulkan-radeon lib32-vulkan-radeon vulkan-icd-loader lib32-vulkan-icd-loader"
+        else:
+            pkgs = "vulkan-intel lib32-vulkan-intel vulkan-icd-loader lib32-vulkan-icd-loader"
+        self.run_in_konsole(f"sudo pacman -Sy --needed {pkgs}")
 
     def run_in_konsole(self, cmd):
         if self.preview:
