@@ -22,6 +22,7 @@ jobs:
       - name: Скачивание репозитория repo
         run: |
           git clone https://x-access-token:${{ secrets.REPO_TOKEN }}@github.com/RedvisionOS-Linux/repo /repo
+
           mkdir -p /repo/x86_64
 
       - name: Компиляция всех пакетов
@@ -49,9 +50,11 @@ jobs:
 
       - name: Отправка готовых файлов в repo
         run: |
+          git config --global --add safe.directory /repo
           cd /repo
           git config user.name "GitHub Actions"
           git config user.email "actions@github.com"
           git add .
           git commit -m "Build packages and update database" || exit 0
           git push
+
