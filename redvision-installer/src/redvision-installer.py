@@ -212,6 +212,16 @@ class InstallWorker(QThread):
             self.progress.emit(14, f"Форматирование корневого раздела ({fs_type.upper()})...")
             if fs_type == "btrfs":
                 self.run_cmd(f"mkfs.btrfs -f {root_part}")
+                pass
+                for sub in ["@", "@home", "@cache", "@log"]:
+                    self.run_cmd(f"btrfs subvolume create /mnt/{sub}")
+                self.run_cmd("umount /mnt")
+                opts = "noatime,compress=zstd:3,space_cache=v2"
+                self.run_cmd(f"mount -o {opts},subvol=@ {root_part} /mnt")
+                self.run_cmd("mkdir -p /mnt/home /mnt/var/cache /mnt/var/log")
+                self.run_cmd(f"mount -o {opts},subvol=@home {root_part} /mnt/home")
+                self.run_cmd(f"mount -o {opts},subvol=@cache {root_part} /mnt/var/cache")
+                self.run_cmd(f"mount -o {opts},subvol=@log {root_part} /mnt/var/log")
             else:
                 self.run_cmd(f"mkfs.ext4 -F {root_part}")
 

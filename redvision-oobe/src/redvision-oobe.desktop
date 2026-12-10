@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Настройка Redvision OS
-Name[en]=Redvision OS Setup
-Comment=Мастер первоначальной настройки после установки
+Name=Центр Redvision OS
+Name[en]=Redvision OS Hub
+Comment=Мастер первого запуска и центр настройки Redvision OS
 Exec=redvision-oobe
-Icon=start-here-kde
+Icon=redvision
 Terminal=false
-Categories=System;
+Categories=System;Settings;
 X-KDE-autostart-phase=2
