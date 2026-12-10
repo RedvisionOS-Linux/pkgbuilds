@@ -1,0 +1,7 @@
+post_install() {
+    cp -f /usr/share/redvision/os-release /usr/lib/os-release
+}
+
+post_upgrade() {
+    post_install
+}
