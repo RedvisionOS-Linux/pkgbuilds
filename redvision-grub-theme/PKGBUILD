@@ -1,0 +1,27 @@
+pkgname=redvision-grub-theme
+pkgver=1.0
+pkgrel=1
+pkgdesc="Dark red graphic GRUB2 theme for Redvision OS"
+arch=('any')
+url="https://github.com"
+license=('MIT')
+depends=('grub')
+makedepends=('python' 'python-pillow' 'ttf-jetbrains-mono-nerd' 'grub')
+source=()
+
+package() {
+    local themedir="$pkgdir/usr/share/grub/themes/redvision"
+    mkdir -p "$themedir"
+
+    python3 "$startdir/src/generate_assets.py" "$themedir"
+    install -Dm644 "$startdir/src/theme.txt" "$themedir/theme.txt"
+
+    local font_reg=$(find /usr/share/fonts -name "JetBrainsMonoNerdFont-Regular.ttf" | head -n 1)
+    local font_bold=$(find /usr/share/fonts -name "JetBrainsMonoNerdFont-Bold.ttf" | head -n 1)
+
+    grub-mkfont -s 16 -o "$themedir/jetbrains-16.pf2" "$font_reg"
+    grub-mkfont -s 14 -o "$themedir/jetbrains-14.pf2" "$font_reg"
+    grub-mkfont -s 15 -o "$themedir/jetbrains-15.pf2" "$font_reg"
+    grub-mkfont -s 16 -b -o "$themedir/jetbrains-bold-16.pf2" "$font_bold"
+    grub-mkfont -s 28 -b -o "$themedir/jetbrains-bold-28.pf2" "$font_bold"
+}
