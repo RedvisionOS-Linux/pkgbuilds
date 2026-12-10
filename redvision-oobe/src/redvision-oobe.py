@@ -8,10 +8,10 @@ from PyQt6.QtWidgets import (
     QLabel, QPushButton, QStackedWidget, QListWidget, QLineEdit,
     QCheckBox, QMessageBox, QFrame, QTextEdit, QRadioButton, QButtonGroup
 )
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QPropertyAnimation, QEasingCurve, QPoint
 
 QSS_STYLE = """
-QMainWindow, QWidget#MainBg { background-color: #181818; color: #F3F3F3; font-family: 'JetBrainsMono Nerd Font', 'Segoe UI', sans-serif; font-size: 13px; }
+QMainWindow { background-color: #0E0E0E; } QWidget#MainBg { background-color: #181818; border: 1px solid #2E2E2E; border-radius: 10px; color: #F3F3F3; font-family: 'JetBrainsMono Nerd Font', 'Segoe UI', sans-serif; font-size: 13px; }
 QFrame#Sidebar { background-color: #202020; border-right: 1px solid #2D2D2D; }
 QLabel#BrandTitle { font-size: 18px; font-weight: bold; color: #FF2C2C; }
 QLabel#PageTitle { font-size: 21px; font-weight: bold; color: #FFFFFF; }
@@ -21,10 +21,14 @@ QPushButton#NavBtn:hover { background-color: #2A2A2A; color: #FFFFFF; }
 QPushButton#NavBtnActive { text-align: left; padding: 8px 14px; border: none; border-left: 3px solid #FF2C2C; border-radius: 6px; background-color: rgba(255, 44, 44, 0.16); color: #FFFFFF; font-weight: bold; }
 QLineEdit, QListWidget, QTextEdit { background-color: #222222; border: 1px solid #363636; border-bottom: 2px solid #505050; border-radius: 5px; padding: 8px; color: #FFFFFF; }
 QLineEdit:focus { border-bottom: 2px solid #FF2C2C; }
-QPushButton { background-color: #2B2B2B; border: 1px solid #3D3D3D; border-radius: 5px; padding: 8px 16px; color: #FFFFFF; }
-QPushButton:hover { background-color: #363636; }
-QPushButton#PrimaryBtn { background-color: #FF2C2C; border: none; font-weight: bold; }
-QPushButton#PrimaryBtn:hover { background-color: #E02222; }
+QPushButton { background-color: #2B2B2B; border: 1px solid #3D3D3D; border-radius: 6px; padding: 9px 18px; color: #FFFFFF; min-height: 20px; }
+QPushButton:hover { background-color: #383838; border-color: #555555; }
+QPushButton:pressed { background-color: #222222; }
+QPushButton#PrimaryBtn { background-color: #FF2C2C; border: 1px solid #FF2C2C; font-weight: bold; color: #FFFFFF; }
+QPushButton#PrimaryBtn:hover { background-color: #E02222; border-color: #E02222; }
+QPushButton#PrimaryBtn:pressed { background-color: #B81818; }
+QCheckBox, QRadioButton { color: #F3F3F3; spacing: 8px; padding: 4px 0px; }
+QCheckBox::indicator, QRadioButton::indicator { width: 16px; height: 16px; }
 """
 
 PENDING_FLAG = os.path.expanduser("~/.config/redvision-oobe-pending")
@@ -263,7 +267,18 @@ class RedvisionOOBE(QMainWindow):
         self.switch_page(0)
 
     def switch_page(self, idx):
+        old_idx = self.stack.currentIndex()
         self.stack.setCurrentIndex(idx)
+        if old_idx != idx:
+            page = self.stack.currentWidget()
+            end_pos = page.pos()
+            offset = 28 if idx > old_idx else -28
+            self.anim_pos = QPropertyAnimation(page, b"pos")
+            self.anim_pos.setDuration(220)
+            self.anim_pos.setStartValue(QPoint(end_pos.x() + offset, end_pos.y()))
+            self.anim_pos.setEndValue(end_pos)
+            self.anim_pos.setEasingCurve(QEasingCurve.Type.OutCubic)
+            self.anim_pos.start()
         for i, btn in enumerate(self.nav_buttons):
             btn.setObjectName("NavBtnActive" if i == idx else "NavBtn")
             btn.style().unpolish(btn)
@@ -390,7 +405,7 @@ class RedvisionOOBE(QMainWindow):
         if not self.preview and self.created_user and self.created_user != os.environ.get("USER"):
             if QMessageBox.question(self, "Вход", f"Перезапустить сессию для входа под '{self.created_user}'?") == QMessageBox.StandardButton.Yes:
                 subprocess.Popen(["sudo", "systemctl", "restart", "sddm"])
-        self.close()
+        QApplication.quit()
 
 if __name__ == "__main__":
     preview_mode = "--preview" in sys.argv
@@ -398,6 +413,29 @@ if __name__ == "__main__":
         sys.exit(0)
     app = QApplication(sys.argv)
     app.setStyleSheet(QSS_STYLE)
-    win = RedvisionOOBE(preview=preview_mode, is_oobe=os.path.exists(PENDING_FLAG) or preview_mode)
-    win.show()
+    is_oobe = os.path.exists(PENDING_FLAG) or preview_mode
+    win = RedvisionOOBE(preview=preview_mode, is_oobe=is_oobe)
+    win.setWindowOpacity(0.0)
+    start_anim = QPropertyAnimation(win, b"windowOpacity")
+    start_anim.setDuration(300)
+    start_anim.setStartValue(0.0)
+    start_anim.setEndValue(1.0)
+    start_anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+    start_anim.start()
+    if is_oobe:
+        shell = QWidget()
+        shell.setObjectName("FullShell")
+        shell.setStyleSheet("QWidget#FullShell { background-color: #0E0E0E; }")
+        lay = QVBoxLayout(shell)
+        lay.addWidget(win, 0, Qt.AlignmentFlag.AlignCenter)
+        shell.setWindowOpacity(0.0)
+        shell.showFullScreen()
+        shell_anim = QPropertyAnimation(shell, b"windowOpacity")
+        shell_anim.setDuration(300)
+        shell_anim.setStartValue(0.0)
+        shell_anim.setEndValue(1.0)
+        shell_anim.setEasingCurve(QEasingCurve.Type.OutCubic)
+        shell_anim.start()
+    else:
+        win.show()
 sys.exit(app.exec())
