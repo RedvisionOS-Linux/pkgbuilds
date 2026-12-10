@@ -32,7 +32,7 @@ jobs:
             for dir in */; do
               if [ -f "${dir}PKGBUILD" ]; then
                 cd "$dir"
-                makepkg -s --noconfirm
+                makepkg -d --noconfirm
                 cp *.pkg.tar.zst /repo/x86_64/
                 cd ..
               fi
