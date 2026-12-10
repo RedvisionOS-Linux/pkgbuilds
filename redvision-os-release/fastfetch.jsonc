@@ -1,0 +1,80 @@
+{
+  "$schema": "https://github.com",
+  "logo": {
+    "type": "file",
+    "source": "/usr/share/redvision/redvision.ascii",
+    "padding": {
+      "top": 1,
+      "left": 2,
+      "right": 4
+    },
+    "color": {
+      "1": "red",
+      "2": "light_red"
+    }
+  },
+  "display": {
+    "separator": " ➔ ",
+    "color": {
+      "keys": "red",
+      "title": "light_red",
+      "separator": "dim_white"
+    },
+    "bar": {
+      "width": 10,
+      "char": {
+        "elapsed": "█",
+        "total": "░"
+      }
+    },
+    "percent": {
+      "type": 3,
+      "color": {
+        "green": "green",
+        "yellow": "light_yellow",
+        "red": "light_red"
+      }
+    }
+  },
+  "modules": [
+    {
+      "type": "title",
+      "color": {
+        "user": "light_red",
+        "at": "white",
+        "host": "red"
+      }
+    },
+    {
+      "type": "separator",
+      "string": "─",
+      "outputColor": "red"
+    },
+    "os",
+    "kernel",
+    "uptime",
+    "packages",
+    "shell",
+    "display",
+    "de",
+    "wm",
+    "theme",
+    "icons",
+    "terminal",
+    {
+      "type": "cpu",
+      "temp": true
+    },
+    {
+      "type": "gpu",
+      "temp": true
+    },
+    "memory",
+    "disk",
+    "break",
+    {
+      "type": "colors",
+      "symbol": "circle"
+    }
+  ]
+}

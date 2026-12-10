@@ -1,14 +1,17 @@
 pkgname=redvision-os-release
-pkgver=1.0
+pkgver=1.2
 pkgrel=1
-pkgdesc="Redvision OS identification files"
+pkgdesc="Redvision OS identification files and fastfetch branding"
 arch=('any')
 url="https://github.com"
 license=('MIT')
+depends=('fastfetch' 'ttf-jetbrains-mono-nerd')
 provides=('os-release')
-source=('os-release')
-sha256sums=('SKIP')
+source=('os-release' 'redvision.ascii' 'fastfetch.jsonc')
+sha256sums=('SKIP' 'SKIP' 'SKIP')
 
 package() {
     install -Dm644 "$srcdir/os-release" "$pkgdir/usr/lib/os-release"
+    install -Dm644 "$srcdir/redvision.ascii" "$pkgdir/usr/share/redvision/redvision.ascii"
+    install -Dm644 "$srcdir/fastfetch.jsonc" "$pkgdir/etc/skel/.config/fastfetch/config.jsonc"
 }
