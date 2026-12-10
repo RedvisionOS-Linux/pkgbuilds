@@ -87,7 +87,7 @@ PlasmoidItem {
 
     function triggerClick(itemData, btn, gx, gy) {
         if (!itemData) return
-        const cmd = "$HOME/.local/bin/win11-tray-bridge.py --click " +
+        const cmd = "python3 '" + Qt.resolvedUrl("../scripts/win11-tray-bridge.py").toString().replace("file://", "") + "' --click " +
                     shellQuote(itemData.service) + " " +
                     shellQuote(itemData.path) + " " +
                     shellQuote(btn) + " " + Math.round(gx) + " " + Math.round(gy)
@@ -99,7 +99,7 @@ PlasmoidItem {
         root.activeMenuTarget = itemData
         root.activeMenuItems = []
         if (itemData.menu && itemData.menu !== "" && itemData.menu !== "/") {
-            const cmd = "$HOME/.local/bin/win11-tray-bridge.py --get-menu " +
+            const cmd = "python3 '" + Qt.resolvedUrl("../scripts/win11-tray-bridge.py").toString().replace("file://", "") + "' --get-menu " +
                         shellQuote(itemData.service) + " " +
                         shellQuote(itemData.menu)
             menuFetcher.exec(cmd)
@@ -562,7 +562,7 @@ PlasmoidItem {
 
                         onClicked: {
                             if (root.activeMenuTarget) {
-                                const cmd = "$HOME/.local/bin/win11-tray-bridge.py --menu-event " +
+                                const cmd = "python3 '" + Qt.resolvedUrl("../scripts/win11-tray-bridge.py").toString().replace("file://", "") + "' --menu-event " +
                                             root.shellQuote(root.activeMenuTarget.service) + " " +
                                             root.shellQuote(root.activeMenuTarget.menu) + " " +
                                             modelData.id

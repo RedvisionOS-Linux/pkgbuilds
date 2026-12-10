@@ -247,16 +247,16 @@ PlasmoidItem {
         if (root.expanded) {
             hudWindow.visible = false
             if (root.cfgShowPlayer && root.cfgShowVisualizer) {
-                cavaProc.exec("$HOME/.local/bin/win11-cava-runner.sh start")
+                cavaProc.exec("bash '" + Qt.resolvedUrl("../scripts/win11-cava-runner.sh").toString().replace("file://", "") + "' start")
             }
         } else {
-            cavaProc.exec("$HOME/.local/bin/win11-cava-runner.sh stop")
+            cavaProc.exec("bash '" + Qt.resolvedUrl("../scripts/win11-cava-runner.sh").toString().replace("file://", "") + "' stop")
             root.cavaBars = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
         }
     }
 
     Component.onDestruction: {
-        cavaProc.exec("$HOME/.local/bin/win11-cava-runner.sh stop")
+        cavaProc.exec("bash '" + Qt.resolvedUrl("../scripts/win11-cava-runner.sh").toString().replace("file://", "") + "' stop")
     }
 
     Timer {
