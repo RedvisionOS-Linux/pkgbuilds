@@ -141,6 +141,7 @@ class InstallWorker(QThread):
                 bd = dev.rstrip("0123456789")[:-1] if dev.rstrip("0123456789").endswith("p") else dev.rstrip("0123456789")
                 self.run_cmd(f"arch-chroot /mnt grub-install --target=i386-pc {bd}")
             self.run_cmd("arch-chroot /mnt grub-mkconfig -o /boot/grub/grub.cfg && arch-chroot /mnt systemctl enable NetworkManager sddm bluetooth")
+            self.run_cmd("if ls /sys/class/power_supply/BAT* >/dev/null 2>&1; then arch-chroot /mnt pacman -Sy --noconfirm --needed power-profiles-daemon && arch-chroot /mnt systemctl enable power-profiles-daemon.service; fi", False)
 
             self.progress.emit(100, "Готово!")
             self.run_cmd("umount -R /mnt 2>/dev/null || true", False)
