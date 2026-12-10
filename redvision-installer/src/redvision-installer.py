@@ -126,6 +126,8 @@ class InstallWorker(QThread):
             self.progress.emit(88, "Initramfs и GRUB...")
             if c["gpu_driver"] == "nvidia":
                 self.run_cmd("sed -i 's/^MODULES=(/MODULES=(nvidia nvidia_modeset nvidia_uvm nvidia_drm /' /mnt/etc/mkinitcpio.conf")
+                self.run_cmd("mkdir -p /mnt/etc/modprobe.d && echo 'options nvidia NVreg_PreserveVideoMemoryAllocations=1 NVreg_TemporaryFilePath=/var/tmp' > /mnt/etc/modprobe.d/nvidia-power.conf")
+                self.run_cmd("arch-chroot /mnt systemctl enable nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service 2>/dev/null || true", False)
             if c["zram"]:
                 self.run_cmd("arch-chroot /mnt systemctl enable systemd-zram-setup@zram0.service 2>/dev/null || true", False)
             self.run_cmd("arch-chroot /mnt mkinitcpio -P")
