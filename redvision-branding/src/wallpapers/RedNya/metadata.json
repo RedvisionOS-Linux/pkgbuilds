@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{"Name": "Redvision OS"}],
+        "Id": "RedNya",
+        "License": "GPL-3.0",
+        "Name": "RedNya"
+    }
+}

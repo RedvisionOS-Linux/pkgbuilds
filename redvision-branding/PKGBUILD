@@ -1,7 +1,7 @@
 pkgname=redvision-branding
-pkgver=2.0
-pkgrel=2
-pkgdesc="System branding, os-release and KDE Plasma About logo for Redvision OS"
+pkgver=2.2
+pkgrel=1
+pkgdesc="System branding, RedWay & RedNya wallpapers, os-release and KDE logo for Redvision OS"
 arch=('any')
 license=('GPL3')
 source=('redvision-logo.svg' 'os-release' 'kcm-about-distrorc' 'redvision-branding.hook')
@@ -14,4 +14,13 @@ package() {
     install -Dm644 "$srcdir/os-release" "$pkgdir/usr/lib/os-release"
     install -Dm644 "$srcdir/kcm-about-distrorc" "$pkgdir/etc/xdg/kcm-about-distrorc"
     install -Dm644 "$srcdir/redvision-branding.hook" "$pkgdir/usr/share/libalpm/hooks/99-redvision-branding.hook"
+
+    # Копируем оба комплекта обоев (RedWay и RedNya) в Plasma 6
+    install -dm755 "$pkgdir/usr/share/wallpapers"
+    cp -r "$startdir/src/wallpapers/RedWay" "$pkgdir/usr/share/wallpapers/"
+    cp -r "$startdir/src/wallpapers/RedNya" "$pkgdir/usr/share/wallpapers/"
+
+    # Ставим RedWay обоями по умолчанию для экрана блокировки KDE
+    install -dm755 "$pkgdir/etc/xdg"
+    printf '[Greeter]\nWallpaperPlugin=org.kde.image\n[Greeter][Wallpaper][org.kde.image][General]\nImage=file:///usr/share/wallpapers/RedWay/\n' > "$pkgdir/etc/xdg/kscreenlockerrc"
 }

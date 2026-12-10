@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{"Name": "Redvision OS"}],
+        "Id": "RedWay",
+        "License": "GPL-3.0",
+        "Name": "RedWay (Default)"
+    }
+}
