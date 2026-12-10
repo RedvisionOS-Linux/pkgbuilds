@@ -132,7 +132,7 @@ class InstallWorker(QThread):
 
             if c["osprober"]:
                 self.run_cmd("sed -i 's/^#GRUB_DISABLE_OS_PROBER=false/GRUB_DISABLE_OS_PROBER=false/' /mnt/etc/default/grub")
-            self.run_cmd("sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Redvision OS"/' /mnt/etc/default/grub")
+            self.run_cmd("sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR=\"Redvision OS\"/' /mnt/etc/default/grub")
             if self.preview or os.path.isdir("/sys/firmware/efi"):
                 self.run_cmd("arch-chroot /mnt grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=RedvisionOS --removable")
             else:
