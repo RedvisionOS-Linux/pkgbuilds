@@ -1,484 +1,403 @@
 import sys
 import os
+import re
+import pwd
 import subprocess
-import configparser
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QLabel, QPushButton, QStackedWidget, QListWidget, QListWidgetItem,
-    QLineEdit, QCheckBox, QRadioButton, QButtonGroup, QFrame,
-    QMessageBox, QProgressBar
+    QLabel, QPushButton, QStackedWidget, QListWidget, QLineEdit,
+    QCheckBox, QMessageBox, QFrame, QTextEdit, QRadioButton, QButtonGroup
 )
-from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtCore import Qt
 
 QSS_STYLE = """
-QMainWindow, QWidget#MainBg {
-    background-color: #161616;
-    color: #F3F3F3;
-    font-family: 'JetBrainsMono Nerd Font', 'Segoe UI', sans-serif;
-    font-size: 13px;
-}
-QFrame#CardBox {
-    background-color: #202020;
-    border: 1px solid #2E2E2E;
-    border-radius: 10px;
-}
-QLabel#BrandBadge {
-    color: #FF2C2C;
-    font-weight: bold;
-    font-size: 13px;
-    letter-spacing: 1px;
-}
-QLabel#PageTitle {
-    font-size: 24px;
-    font-weight: bold;
-    color: #FFFFFF;
-}
-QLabel#PageSub {
-    font-size: 13px;
-    color: #AAAAAA;
-}
-QListWidget {
-    background-color: #1A1A1A;
-    border: 1px solid #333333;
-    border-radius: 6px;
-    padding: 4px;
-    color: #FFFFFF;
-}
-QListWidget::item {
-    padding: 8px 10px;
-    border-radius: 4px;
-}
-QListWidget::item:selected {
-    background-color: rgba(255, 44, 44, 0.25);
-    border-left: 3px solid #FF2C2C;
-}
-QLineEdit {
-    background-color: #1A1A1A;
-    border: 1px solid #3A3A3A;
-    border-bottom: 2px solid #555555;
-    border-radius: 5px;
-    padding: 8px 10px;
-    color: #FFFFFF;
-}
-QLineEdit:focus {
-    border-bottom: 2px solid #FF2C2C;
-}
-QRadioButton, QCheckBox {
-    spacing: 8px;
-    padding: 6px;
-    color: #EEEEEE;
-}
-QRadioButton::indicator, QCheckBox::indicator {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-    border: 1px solid #555555;
-    background-color: #1A1A1A;
-}
-QRadioButton::indicator {
-    border-radius: 8px;
-}
-QRadioButton::indicator:checked, QCheckBox::indicator:checked {
-    background-color: #FF2C2C;
-    border: 1px solid #FF2C2C;
-}
-QPushButton {
-    background-color: #2B2B2B;
-    border: 1px solid #3D3D3D;
-    border-radius: 6px;
-    padding: 9px 20px;
-    color: #FFFFFF;
-}
-QPushButton:hover {
-    background-color: #363636;
-}
-QPushButton#PrimaryBtn {
-    background-color: #FF2C2C;
-    border: none;
-    font-weight: bold;
-    color: #FFFFFF;
-}
-QPushButton#PrimaryBtn:hover {
-    background-color: #E02222;
-}
-QProgressBar {
-    background-color: #2A2A2A;
-    border: none;
-    border-radius: 4px;
-    height: 6px;
-}
-QProgressBar::chunk {
-    background-color: #FF2C2C;
-    border-radius: 4px;
-}
+QMainWindow, QWidget#MainBg { background-color: #181818; color: #F3F3F3; font-family: 'JetBrainsMono Nerd Font', 'Segoe UI', sans-serif; font-size: 13px; }
+QFrame#Sidebar { background-color: #202020; border-right: 1px solid #2D2D2D; }
+QLabel#BrandTitle { font-size: 18px; font-weight: bold; color: #FF2C2C; }
+QLabel#PageTitle { font-size: 21px; font-weight: bold; color: #FFFFFF; }
+QLabel#PageSub { font-size: 13px; color: #AAAAAA; }
+QPushButton#NavBtn { text-align: left; padding: 8px 14px; border: none; border-radius: 6px; background-color: transparent; color: #AAAAAA; }
+QPushButton#NavBtn:hover { background-color: #2A2A2A; color: #FFFFFF; }
+QPushButton#NavBtnActive { text-align: left; padding: 8px 14px; border: none; border-left: 3px solid #FF2C2C; border-radius: 6px; background-color: rgba(255, 44, 44, 0.16); color: #FFFFFF; font-weight: bold; }
+QLineEdit, QListWidget, QTextEdit { background-color: #222222; border: 1px solid #363636; border-bottom: 2px solid #505050; border-radius: 5px; padding: 8px; color: #FFFFFF; }
+QLineEdit:focus { border-bottom: 2px solid #FF2C2C; }
+QPushButton { background-color: #2B2B2B; border: 1px solid #3D3D3D; border-radius: 5px; padding: 8px 16px; color: #FFFFFF; }
+QPushButton:hover { background-color: #363636; }
+QPushButton#PrimaryBtn { background-color: #FF2C2C; border: none; font-weight: bold; }
+QPushButton#PrimaryBtn:hover { background-color: #E02222; }
 """
 
-
-class SetupWorker(QThread):
-    status_signal = pyqtSignal(str)
-    done_signal = pyqtSignal(bool, str)
-
-    def __init__(self, preset_idx, extra_pkgs, preview=False):
-        super().__init__()
-        self.preset_idx = preset_idx
-        self.extra_pkgs = extra_pkgs
-        self.preview = preview
-
-    def apply_start_preset(self):
-        applets_rc = os.path.expanduser("~/.config/plasma-org.kde.plasma.desktop-appletsrc")
-        if not os.path.exists(applets_rc):
-            return
-        cp = configparser.ConfigParser(strict=False)
-        cp.optionxform = str
-        cp.read(applets_rc, encoding="utf-8")
-
-        target_section = None
-        for sec in cp.sections():
-            if cp.get(sec, "plugin", fallback="") == "org.custom.win11start":
-                parts = sec.split("]")
-                if len(parts) >= 2:
-                    target_section = parts[0] + "][Configuration][General]"
-                break
-
-        if target_section:
-            if target_section not in cp:
-                cp.add_section(target_section)
-            cp.set(target_section, "layoutPreset", str(self.preset_idx))
-            with open(applets_rc, "w", encoding="utf-8") as f:
-                cp.write(f, space_around_delimiters=False)
-
-    def run(self):
-        try:
-            self.status_signal.emit("Применение стиля меню Пуск и параметров KDE...")
-            if not self.preview:
-                self.apply_start_preset()
-
-            if self.extra_pkgs:
-                pkgs_str = " ".join(self.extra_pkgs)
-                self.status_signal.emit(f"Установка выбранных программ: {pkgs_str}...")
-                if not self.preview:
-                    cmd = f"pkexec pacman -Sy --noconfirm --needed {pkgs_str}"
-                    res = subprocess.run(cmd, shell=True)
-                    if res.returncode != 0:
-                        self.done_signal.emit(False, "Не удалось установить часть пакетов (проверьте интернет или пароль).")
-                        return
-
-            self.status_signal.emit("Завершение первоначальной настройки...")
-            if not self.preview:
-                pending_file = os.path.expanduser("~/.config/redvision-oobe-pending")
-                autostart_file = os.path.expanduser("~/.config/autostart/redvision-oobe.desktop")
-                if os.path.exists(pending_file):
-                    os.remove(pending_file)
-                if os.path.exists(autostart_file):
-                    os.remove(autostart_file)
-                subprocess.Popen(["systemctl", "--user", "restart", "plasma-plasmashell"])
-
-            self.done_signal.emit(True, "Настройка завершена!")
-        except Exception as e:
-            self.done_signal.emit(False, str(e))
-
+PENDING_FLAG = os.path.expanduser("~/.config/redvision-oobe-pending")
 
 class RedvisionOOBE(QMainWindow):
-    def __init__(self, preview=False):
+    def __init__(self, preview=False, is_oobe=True):
         super().__init__()
         self.preview = preview
-        title = "Добро пожаловать в Redvision OS"
-        if preview:
-            title += " [PREVIEW MODE]"
-        self.setWindowTitle(title)
-        self.setFixedSize(820, 520)
+        self.is_oobe = is_oobe
+        self.created_user = None
+        self.setWindowTitle("Настройка Redvision OS [PREVIEW]" if preview else "Центр Redvision OS v2.2")
+        self.setFixedSize(920, 600)
 
         central = QWidget()
         central.setObjectName("MainBg")
         self.setCentralWidget(central)
-        main_layout = QVBoxLayout(central)
-        main_layout.setContentsMargins(28, 24, 28, 24)
-        main_layout.setSpacing(16)
+        root = QHBoxLayout(central)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
 
-        # Верхняя панель с индикатором раскладки
+        sidebar = QFrame()
+        sidebar.setObjectName("Sidebar")
+        sidebar.setFixedWidth(250)
+        side_l = QVBoxLayout(sidebar)
+        side_l.setContentsMargins(16, 22, 16, 22)
+        side_l.setSpacing(5)
+
+        brand = QLabel("REDVISION OS")
+        brand.setObjectName("BrandTitle")
+        side_l.addWidget(brand)
+        sub = QLabel("Первоначальная настройка" if is_oobe else "Центр управления v2.2")
+        sub.setObjectName("PageSub")
+        side_l.addWidget(sub)
+        side_l.addSpacing(12)
+
+        self.nav_buttons = []
+        tabs = [
+            "1. Приветствие",
+            "2. Сеть и Wi-Fi",
+            "3. Учётная запись",
+            "4. Меню Пуск",
+            "5. Игры и сеть",
+            "6. Программы",
+            "7. Обслуживание"
+        ]
+        for idx, name in enumerate(tabs):
+            btn = QPushButton(name)
+            btn.setObjectName("NavBtn")
+            btn.clicked.connect(lambda checked, i=idx: self.switch_page(i))
+            side_l.addWidget(btn)
+            self.nav_buttons.append(btn)
+        side_l.addStretch()
+        root.addWidget(sidebar)
+
+        right = QWidget()
+        right_l = QVBoxLayout(right)
+        right_l.setContentsMargins(28, 20, 28, 20)
+        right_l.setSpacing(12)
+
         top_bar = QHBoxLayout()
-        badge = QLabel("REDVISION OS • ПЕРВЫЙ ЗАПУСК")
-        badge.setObjectName("BrandBadge")
-        top_bar.addWidget(badge)
         top_bar.addStretch()
-
-        self.btn_layout = QPushButton("Раскладка: RU / EN")
-        self.btn_layout.setFixedHeight(30)
-        self.btn_layout.clicked.connect(self.toggle_keyboard)
-        top_bar.addWidget(self.btn_layout)
-        main_layout.addLayout(top_bar)
-
-        # Карточка с контентом
-        card = QFrame()
-        card.setObjectName("CardBox")
-        card_layout = QVBoxLayout(card)
-        card_layout.setContentsMargins(28, 24, 28, 24)
+        btn_lang = QPushButton("⌨ Переключить раскладку")
+        btn_lang.clicked.connect(self.toggle_layout)
+        top_bar.addWidget(btn_lang)
+        right_l.addLayout(top_bar)
 
         self.stack = QStackedWidget()
-        card_layout.addWidget(self.stack)
-        main_layout.addWidget(card)
+        right_l.addWidget(self.stack)
 
-        # Шаг 0: Приветствие
+        # 0: Приветствие
         p0 = QWidget()
         l0 = QVBoxLayout(p0)
-        l0.setSpacing(12)
         t0 = QLabel("Добро пожаловать в Redvision OS")
         t0.setObjectName("PageTitle")
         l0.addWidget(t0)
-        s0 = QLabel(
-            "Система успешно установлена на ваш компьютер.\n"
-            "Давайте выполним быструю настройку сети, внешнего вида меню Пуск и базовых программ."
-        )
-        s0.setObjectName("PageSub")
-        s0.setWordWrap(True)
-        l0.addWidget(s0)
-        l0.addStretch()
-
-        btn_fastfetch = QPushButton("Открыть терминал с fastfetch для проверки системы")
-        btn_fastfetch.clicked.connect(lambda: subprocess.Popen(["konsole", "-e", "bash", "-c", "fastfetch; exec bash"]))
-        l0.addWidget(btn_fastfetch)
+        self.sysinfo_box = QTextEdit()
+        self.sysinfo_box.setReadOnly(True)
+        self.load_sysinfo()
+        l0.addWidget(self.sysinfo_box)
         self.stack.addWidget(p0)
 
-        # Шаг 1: Сеть и Wi-Fi
+        # 1: Wi-Fi
         p1 = QWidget()
         l1 = QVBoxLayout(p1)
-        l1.setSpacing(10)
-        t1 = QLabel("Подключение к сети")
+        t1 = QLabel("Подключение к сети Wi-Fi")
         t1.setObjectName("PageTitle")
         l1.addWidget(t1)
-        s1 = QLabel("Выберите сеть Wi-Fi или пропустите этот шаг, если подключены по кабелю Ethernet.")
-        s1.setObjectName("PageSub")
-        s1.setWordWrap(True)
-        l1.addWidget(s1)
-
         self.wifi_list = QListWidget()
         l1.addWidget(self.wifi_list)
-
-        wifi_row = QHBoxLayout()
+        w_row = QHBoxLayout()
         self.wifi_pass = QLineEdit()
         self.wifi_pass.setEchoMode(QLineEdit.EchoMode.Password)
-        self.wifi_pass.setPlaceholderText("Пароль от Wi-Fi (если требуется)")
-        wifi_row.addWidget(self.wifi_pass)
-
-        btn_scan = QPushButton("Обновить")
+        self.wifi_pass.setPlaceholderText("Пароль от Wi-Fi")
+        w_row.addWidget(self.wifi_pass)
+        btn_scan = QPushButton("Сканировать")
         btn_scan.clicked.connect(self.scan_wifi)
-        wifi_row.addWidget(btn_scan)
-
-        btn_conn = QPushButton("Подключить")
+        w_row.addWidget(btn_scan)
+        btn_conn = QPushButton("Подключиться")
         btn_conn.setObjectName("PrimaryBtn")
         btn_conn.clicked.connect(self.connect_wifi)
-        wifi_row.addWidget(btn_conn)
-        l1.addLayout(wifi_row)
+        w_row.addWidget(btn_conn)
+        l1.addLayout(w_row)
         self.stack.addWidget(p1)
 
-        # Шаг 2: Персонализация меню Пуск
+        # 2: Учётная запись
         p2 = QWidget()
         l2 = QVBoxLayout(p2)
-        l2.setSpacing(10)
-        t2 = QLabel("Выберите стиль меню Пуск")
+        t2 = QLabel("Кто будет пользоваться этим компьютером?")
         t2.setObjectName("PageTitle")
         l2.addWidget(t2)
-        s2 = QLabel("Вы всегда сможете переключить этот режим позже кнопкой в самом меню Пуск.")
-        s2.setObjectName("PageSub")
-        l2.addWidget(s2)
-
-        self.preset_group = QButtonGroup(self)
-        presets = [
-            (0, "Windows 11 — классическая сетка закреплённых приложений и строка поиска"),
-            (1, "Windows 10 — список всех программ слева и живые плитки справа"),
-            (2, "Компактный — быстрая навигация по категориям приложений"),
-            (3, "Минималистичный — только закреплённые значки и поиск без лишних панелей")
-        ]
-        for idx, desc in presets:
-            rb = QRadioButton(desc)
-            if idx == 0:
-                rb.setChecked(True)
-            self.preset_group.addButton(rb, idx)
-            l2.addWidget(rb)
+        l2.addWidget(QLabel("Имя пользователя (латиницей):"))
+        self.edit_user = QLineEdit()
+        self.edit_user.setPlaceholderText("например: user")
+        l2.addWidget(self.edit_user)
+        l2.addWidget(QLabel("Пароль (для входа, sudo и root):"))
+        self.edit_pass = QLineEdit()
+        self.edit_pass.setEchoMode(QLineEdit.EchoMode.Password)
+        l2.addWidget(self.edit_pass)
+        l2.addWidget(QLabel("Имя компьютера (Hostname):"))
+        self.edit_host = QLineEdit("redvision-pc")
+        l2.addWidget(self.edit_host)
+        self.chk_autologin = QCheckBox("Автовход в KDE Plasma без запроса пароля")
+        self.chk_autologin.setChecked(True)
+        l2.addWidget(self.chk_autologin)
+        btn_create = QPushButton("Создать пользователя и применить")
+        btn_create.setObjectName("PrimaryBtn")
+        btn_create.clicked.connect(self.create_user_account)
+        l2.addWidget(btn_create)
         l2.addStretch()
         self.stack.addWidget(p2)
 
-        # Шаг 3: Доустановка программ
+        # 3: Меню Пуск
         p3 = QWidget()
         l3 = QVBoxLayout(p3)
-        l3.setSpacing(8)
-        t3 = QLabel("Полезные программы и игры")
+        t3 = QLabel("Стиль меню Пуск (win11start)")
         t3.setObjectName("PageTitle")
         l3.addWidget(t3)
-        s3 = QLabel("Отметьте приложения, которые нужно сразу доустановить из репозитория:")
-        s3.setObjectName("PageSub")
-        l3.addWidget(s3)
-
-        self.pkg_checks = [
-            (QCheckBox("Steam + GameMode + MangoHud (игровой набор)"), ["steam", "gamemode", "mangohud"]),
-            (QCheckBox("Discord (общение и голосовые каналы)"), ["discord"]),
-            (QCheckBox("VLC + OBS Studio (медиаплеер и запись экрана)"), ["vlc", "obs-studio"]),
-            (QCheckBox("LibreOffice Fresh (офисный пакет)"), ["libreoffice-fresh"]),
-        ]
-        for chk, _ in self.pkg_checks:
-            l3.addWidget(chk)
-
-        l3.addSpacing(6)
-        l3.addWidget(QLabel("Дополнительные пакеты через пробел (необязательно):"))
-        self.custom_pkgs = QLineEdit()
-        self.custom_pkgs.setPlaceholderText("например: btop telegram-desktop")
-        l3.addWidget(self.custom_pkgs)
+        self.preset_group = QButtonGroup(self)
+        for idx, (label, code) in enumerate([
+            ("Классический Windows 11", "win11"),
+            ("Плитки Windows 10", "win10"),
+            ("Компактный список", "compact"),
+            ("Минималистичный режим", "minimal")
+        ]):
+            rb = QRadioButton(label)
+            rb.setProperty("preset_code", code)
+            if idx == 0:
+                rb.setChecked(True)
+            self.preset_group.addButton(rb, idx)
+            l3.addWidget(rb)
+        btn_preset = QPushButton("Применить стиль меню Пуск")
+        btn_preset.setObjectName("PrimaryBtn")
+        btn_preset.clicked.connect(self.apply_start_preset)
+        l3.addWidget(btn_preset)
         l3.addStretch()
         self.stack.addWidget(p3)
-
-        # Шаг 4: Применение настроек
+        # 4: Игры и сеть (Zapret, Proton, GPU)
         p4 = QWidget()
         l4 = QVBoxLayout(p4)
-        l4.setSpacing(14)
-        l4.addStretch()
-        t4 = QLabel("Подготовка рабочего стола...")
+        l4.setSpacing(10)
+        t4 = QLabel("Игры и оптимизация сети")
         t4.setObjectName("PageTitle")
-        t4.setAlignment(Qt.AlignmentFlag.AlignCenter)
         l4.addWidget(t4)
+        s4 = QLabel("Настройка стабильного доступа к Discord/YouTube и оптимизация под современные игры.")
+        s4.setObjectName("PageSub")
+        l4.addWidget(s4)
 
-        self.final_status = QLabel("Подождите немного, применяем ваши параметры...")
-        self.final_status.setObjectName("PageSub")
-        self.final_status.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        l4.addWidget(self.final_status)
+        b_zapret = QPushButton("🌐 Установить и включить обход DPI (Zapret / nfqws)")
+        b_zapret.clicked.connect(self.setup_zapret)
+        l4.addWidget(b_zapret)
 
-        self.pbar = QProgressBar()
-        self.pbar.setRange(0, 0)
-        l4.addWidget(self.pbar)
+        b_gaming = QPushButton("🎮 Оптимизировать ядро и Vulkan под игры (Steam, GameMode, vm.max_map_count)")
+        b_gaming.clicked.connect(self.setup_gaming_stack)
+        l4.addWidget(b_gaming)
+
+        b_nvidia = QPushButton("🚀 Установить утилиты NVIDIA / Vulkan 32-bit (для Proton и DXVK)")
+        b_nvidia.clicked.connect(self.setup_gpu_vulkan)
+        l4.addWidget(b_nvidia)
         l4.addStretch()
         self.stack.addWidget(p4)
 
-        # Нижняя панель навигации
-        nav = QHBoxLayout()
-        self.step_indicator = QLabel("Шаг 1 из 4")
-        self.step_indicator.setObjectName("PageSub")
-        nav.addWidget(self.step_indicator)
-        nav.addStretch()
+        # 5: Программы
+        p5 = QWidget()
+        l5 = QVBoxLayout(p5)
+        t5 = QLabel("Быстрая установка программ")
+        t5.setObjectName("PageTitle")
+        l5.addWidget(t5)
+        self.pkg_checks = {}
+        for label, pkgs in [
+            ("Браузер Firefox", "firefox"),
+            ("Мессенджер Discord", "discord"),
+            ("Игровой набор (Steam + GameMode + MangoHud)", "steam gamemode mangohud"),
+            ("Мультимедиа (VLC + OBS Studio)", "vlc obs-studio")
+        ]:
+            cb = QCheckBox(label)
+            self.pkg_checks[pkgs] = cb
+            l5.addWidget(cb)
+        self.custom_pkg_edit = QLineEdit()
+        self.custom_pkg_edit.setPlaceholderText("Другие пакеты через пробел")
+        l5.addWidget(self.custom_pkg_edit)
+        btn_apps = QPushButton("Установить выбранные")
+        btn_apps.setObjectName("PrimaryBtn")
+        btn_apps.clicked.connect(self.install_selected_apps)
+        l5.addWidget(btn_apps)
+        l5.addStretch()
+        self.stack.addWidget(p5)
 
+        # 6: Обслуживание
+        p6 = QWidget()
+        l6 = QVBoxLayout(p6)
+        t6 = QLabel("Обслуживание Redvision OS")
+        t6.setObjectName("PageTitle")
+        l6.addWidget(t6)
+        b_upd = QPushButton("🔄 Обновить систему (sudo pacman -Syu)")
+        b_upd.clicked.connect(lambda: self.run_in_konsole("sudo pacman -Syu"))
+        l6.addWidget(b_upd)
+        b_clean = QPushButton("🧹 Очистить кэш пакетов (sudo pacman -Sc)")
+        b_clean.clicked.connect(lambda: self.run_in_konsole("sudo pacman -Sc"))
+        l6.addWidget(b_clean)
+        l6.addStretch()
+        self.stack.addWidget(p6)
+
+        bottom = QHBoxLayout()
+        bottom.addStretch()
         self.btn_back = QPushButton("Назад")
-        self.btn_back.clicked.connect(self.go_back)
-        nav.addWidget(self.btn_back)
-
+        self.btn_back.clicked.connect(lambda: self.switch_page(max(0, self.stack.currentIndex() - 1)))
+        bottom.addWidget(self.btn_back)
         self.btn_next = QPushButton("Далее")
         self.btn_next.setObjectName("PrimaryBtn")
         self.btn_next.clicked.connect(self.go_next)
-        nav.addWidget(self.btn_next)
-        main_layout.addLayout(nav)
+        bottom.addWidget(self.btn_next)
+        right_l.addLayout(bottom)
 
+        root.addWidget(right)
         self.scan_wifi()
-        self.update_nav()
+        self.switch_page(0)
 
-    def toggle_keyboard(self):
-        subprocess.Popen(
-            "qdbus6 org.kde.keyboard /Layouts switchToNextLayout 2>/dev/null || "
-            "qdbus org.kde.keyboard /Layouts switchToNextLayout 2>/dev/null || true",
-            shell=True
-        )
+    def switch_page(self, idx):
+        self.stack.setCurrentIndex(idx)
+        for i, btn in enumerate(self.nav_buttons):
+            btn.setObjectName("NavBtnActive" if i == idx else "NavBtn")
+            btn.style().unpolish(btn)
+            btn.style().polish(btn)
+        self.btn_back.setVisible(idx > 0)
+        self.btn_next.setText("Завершить" if idx == self.stack.count() - 1 else "Далее")
+
+    def go_next(self):
+        idx = self.stack.currentIndex()
+        if idx < self.stack.count() - 1:
+            self.switch_page(idx + 1)
+        else:
+            self.finish_app()
+
+    def toggle_layout(self):
+        subprocess.run(["dbus-send", "--session", "--type=method_call", "--dest=org.kde.keyboard", "/Layouts", "org.kde.KeyboardLayouts.switchToNextLayout"], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+
+    def load_sysinfo(self):
+        try:
+            out = subprocess.check_output(["fastfetch", "--pipe"], text=True, stderr=subprocess.DEVNULL)
+            self.sysinfo_box.setPlainText(out)
+        except Exception:
+            self.sysinfo_box.setPlainText("Redvision OS (Arch Linux x86_64 • Kernel linux-zen • KDE Plasma 6)")
 
     def scan_wifi(self):
         self.wifi_list.clear()
         try:
-            out = subprocess.check_output(
-                ["nmcli", "-t", "-f", "SSID,SIGNAL,SECURITY", "dev", "wifi", "list"],
-                text=True, stderr=subprocess.DEVNULL
-            )
+            out = subprocess.check_output(["nmcli", "-t", "-f", "SSID,SIGNAL,SECURITY", "dev", "wifi"], text=True, stderr=subprocess.DEVNULL)
             seen = set()
             for line in out.splitlines():
-                parts = line.split(":")
-                if len(parts) >= 2 and parts[0] and parts[0] not in seen:
-                    seen.add(parts[0])
-                    sec = parts[2] if len(parts) > 2 and parts[2] else "Открытая"
-                    item = QListWidgetItem(f"{parts[0]}   (Сигнал: {parts[1]}% • {sec})")
-                    item.setData(Qt.ItemDataRole.UserRole, parts[0])
-                    self.wifi_list.addItem(item)
+                p = line.split(":")
+                if p and p[0] and p[0] not in seen:
+                    seen.add(p[0])
+                    self.wifi_list.addItem(f"{p[0]}  [{p[1] if len(p)>1 else '?'}%]")
         except Exception:
-            pass
-        if self.wifi_list.count() == 0:
-            self.wifi_list.addItem("Wi-Fi сети не найдены или используется проводной интернет (Ethernet)")
+            self.wifi_list.addItem("Wi-Fi адаптер не найден или используется проводная сеть")
 
     def connect_wifi(self):
         item = self.wifi_list.currentItem()
         if not item:
             return
-        ssid = item.data(Qt.ItemDataRole.UserRole)
-        if not ssid:
-            return
-        pw = self.wifi_pass.text()
+        ssid = item.text().split("  [")[0]
         if self.preview:
-            QMessageBox.information(self, "Preview", f"Имитация подключения к Wi-Fi: {ssid}")
+            QMessageBox.information(self, "Preview", f"[PREVIEW] Подключение к Wi-Fi: {ssid}")
             return
-        cmd = ["nmcli", "dev", "wifi", "connect", ssid]
-        if pw:
-            cmd += ["password", pw]
+        cmd = ["nmcli", "dev", "wifi", "connect", ssid] + (["password", self.wifi_pass.text()] if self.wifi_pass.text() else [])
         res = subprocess.run(cmd, capture_output=True, text=True)
-        if res.returncode == 0:
-            QMessageBox.information(self, "Сеть", f"Успешно подключено к {ssid}!")
-        else:
-            QMessageBox.warning(self, "Ошибка Wi-Fi", res.stderr or "Не удалось подключиться.")
+        QMessageBox.information(self, "Сеть", f"Подключено к {ssid}!" if res.returncode == 0 else (res.stderr or "Ошибка"))
 
-    def update_nav(self):
-        idx = self.stack.currentIndex()
-        self.btn_back.setVisible(0 < idx < 4)
-        if idx < 3:
-            self.step_indicator.setText(f"Шаг {idx + 1} из 4")
-            self.btn_next.setText("Далее")
-            self.btn_next.setVisible(True)
-        elif idx == 3:
-            self.step_indicator.setText("Шаг 4 из 4")
-            self.btn_next.setText("Завершить")
-            self.btn_next.setVisible(True)
-        else:
-            self.step_indicator.setText("Применение параметров...")
-            self.btn_next.setVisible(False)
+    def create_user_account(self):
+        user = self.edit_user.text().strip()
+        pw = self.edit_pass.text()
+        host = self.edit_host.text().strip() or "redvision-pc"
+        if not user or not user.isalnum() or not user[0].isalpha() or len(pw) < 3:
+            QMessageBox.warning(self, "Ошибка", "Логин латиницей (от буквы) и пароль от 3 символов.")
+            return
+        if self.preview:
+            QMessageBox.information(self, "Preview", f"[PREVIEW] Создан пользователь: {user}\nHostname: {host}")
+            self.created_user = user
+            return
+        try:
+            try:
+                pwd.getpwnam(user)
+            except KeyError:
+                subprocess.run(["sudo", "useradd", "-m", "-G", "wheel", "-s", "/bin/bash", user], check=True)
+            subprocess.run(["sudo", "chpasswd"], input=f"{user}:{pw}\nroot:{pw}\n", text=True, check=True)
+            subprocess.run(["sudo", "hostnamectl", "set-hostname", host], check=False)
+            if self.chk_autologin.isChecked():
+                subprocess.run(["sudo", "mkdir", "-p", "/etc/sddm.conf.d"], check=True)
+                subprocess.run(["sudo", "tee", "/etc/sddm.conf.d/autologin.conf"], input=f"[Autologin]\nUser={user}\nSession=plasma\n", text=True, stdout=subprocess.DEVNULL, check=True)
+            else:
+                subprocess.run(["sudo", "rm", "-f", "/etc/sddm.conf.d/autologin.conf"], check=False)
+            self.created_user = user
+            QMessageBox.information(self, "Готово", f"Учётная запись '{user}' создана!")
+        except Exception as e:
+            QMessageBox.critical(self, "Ошибка", str(e))
 
-    def go_back(self):
-        idx = self.stack.currentIndex()
-        if idx > 0:
-            self.stack.setCurrentIndex(idx - 1)
-            self.update_nav()
+    def apply_start_preset(self):
+        btn = self.preset_group.checkedButton()
+        if not btn:
+            return
+        preset = btn.property("preset_code")
+        if self.preview:
+            QMessageBox.information(self, "Preview", f"[PREVIEW] Стиль меню Пуск: {preset}")
+            return
+        cfg = os.path.expanduser("~/.config/plasma-org.kde.plasma.desktop-appletsrc")
+        if os.path.exists(cfg):
+            with open(cfg, "r", encoding="utf-8") as f:
+                s = re.sub(r"layoutPreset=.*", f"layoutPreset={preset}", f.read())
+            with open(cfg, "w", encoding="utf-8") as f:
+                f.write(s)
+            subprocess.Popen(["systemctl", "--user", "restart", "plasma-plasmashell"])
 
-    def go_next(self):
-        idx = self.stack.currentIndex()
-        if idx < 3:
-            self.stack.setCurrentIndex(idx + 1)
-            self.update_nav()
-        elif idx == 3:
-            self.finish_oobe()
+    def setup_zapret(self):
+        cmd = "sudo pacman -Sy --needed zapret && sudo systemctl enable --now zapret"
+        self.run_in_konsole(cmd)
 
-    def finish_oobe(self):
-        self.stack.setCurrentIndex(4)
-        self.update_nav()
+    def setup_gaming_stack(self):
+        cmd = (
+            "echo 'vm.max_map_count=2147483642' | sudo tee /etc/sysctl.d/99-redvision-gaming.conf && "
+            "sudo sysctl --system && "
+            "sudo pacman -Sy --needed steam gamemode lib32-gamemode mangohud lib32-mangohud"
+        )
+        self.run_in_konsole(cmd)
 
-        preset_idx = self.preset_group.checkedId()
-        pkgs = []
-        for chk, plist in self.pkg_checks:
-            if chk.isChecked():
-                pkgs.extend(plist)
-        extra = self.custom_pkgs.text().strip().split()
-        pkgs.extend(extra)
+    def setup_gpu_vulkan(self):
+        cmd = "sudo pacman -Sy --needed vulkan-icd-loader lib32-vulkan-icd-loader vulkan-tools"
+        self.run_in_konsole(cmd)
 
-        self.worker = SetupWorker(preset_idx, pkgs, preview=self.preview)
-        self.worker.status_signal.connect(self.final_status.setText)
-        self.worker.done_signal.connect(self.on_done)
-        self.worker.start()
+    def run_in_konsole(self, cmd):
+        if self.preview:
+            QMessageBox.information(self, "Preview", f"[PREVIEW] Команда:\n{cmd}")
+            return
+        subprocess.Popen(["konsole", "-e", "bash", "-c", f"{cmd}; echo; read -p 'Нажмите Enter...'"])
 
-    def on_done(self, ok, msg):
-        if ok:
-            QMessageBox.information(self, "Redvision OS", "Первоначальная настройка завершена! Приятной работы.")
-            self.close()
-        else:
-            QMessageBox.warning(self, "Ошибка", msg)
-            self.stack.setCurrentIndex(3)
-            self.update_nav()
+    def install_selected_apps(self):
+        pkgs = [p for k, cb in self.pkg_checks.items() if cb.isChecked() for p in k.split()] + self.custom_pkg_edit.text().split()
+        if pkgs:
+            self.run_in_konsole(f"sudo pacman -Sy --needed {' '.join(pkgs)}")
 
+    def finish_app(self):
+        if not self.preview and os.path.exists(PENDING_FLAG):
+            os.remove(PENDING_FLAG)
+        if not self.preview and self.created_user and self.created_user != os.environ.get("USER"):
+            if QMessageBox.question(self, "Вход", f"Перезапустить сессию для входа под '{self.created_user}'?") == QMessageBox.StandardButton.Yes:
+                subprocess.Popen(["sudo", "systemctl", "restart", "sddm"])
+        self.close()
 
 if __name__ == "__main__":
     preview_mode = "--preview" in sys.argv
-    pending = os.path.expanduser("~/.config/redvision-oobe-pending")
-    if not preview_mode and not os.path.exists(pending):
+    if "--autostart" in sys.argv and not os.path.exists(PENDING_FLAG):
         sys.exit(0)
-
     app = QApplication(sys.argv)
     app.setStyleSheet(QSS_STYLE)
-    win = RedvisionOOBE(preview=preview_mode)
+    win = RedvisionOOBE(preview=preview_mode, is_oobe=os.path.exists(PENDING_FLAG) or preview_mode)
     win.show()
-    sys.exit(app.exec())
+sys.exit(app.exec())

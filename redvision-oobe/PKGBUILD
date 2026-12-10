@@ -1,5 +1,5 @@
 pkgname=redvision-oobe
-pkgver=2.0
+pkgver=2.2.0
 pkgrel=1
 pkgdesc="Windows 11 style Out-Of-Box Experience for Redvision OS"
 arch=('any')
