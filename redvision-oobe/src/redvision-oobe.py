@@ -3,15 +3,16 @@ import os
 import re
 import pwd
 import subprocess
-from PyQt6.QtWidgets import (
+from PyQt6.QtWidgets import (QGraphicsBlurEffect, 
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QStackedWidget, QListWidget, QLineEdit,
     QCheckBox, QMessageBox, QFrame, QTextEdit, QRadioButton, QButtonGroup
 )
+from PyQt6.QtGui import QPainter, QColor, QPixmap
 from PyQt6.QtCore import Qt, QPropertyAnimation, QEasingCurve, QPoint
 
 QSS_STYLE = """
-QMainWindow { background-color: #0E0E0E; } QWidget#MainBg { background-color: #181818; border: 1px solid #2E2E2E; border-radius: 10px; color: #F3F3F3; font-family: 'JetBrainsMono Nerd Font', 'Segoe UI', sans-serif; font-size: 13px; }
+QMainWindow { background-color: #0E0E0E; } QWidget#MainBg { background-color: rgba(24, 24, 24, 0.90); border: 1px solid rgba(255, 44, 44, 0.35); border-radius: 12px; color: #F3F3F3; font-family: 'JetBrainsMono Nerd Font', 'Segoe UI', sans-serif; font-size: 13px; }
 QFrame#Sidebar { background-color: #202020; border-right: 1px solid #2D2D2D; }
 QLabel#BrandTitle { font-size: 18px; font-weight: bold; color: #FF2C2C; }
 QLabel#PageTitle { font-size: 21px; font-weight: bold; color: #FFFFFF; }
@@ -419,6 +420,27 @@ if __name__ == "__main__":
         shell = QWidget()
         shell.setObjectName("FullShell")
         shell.setStyleSheet("QWidget#FullShell { background-color: #0E0E0E; }")
+
+        bg_lbl = QLabel(shell)
+        wall_paths = [
+            "/usr/share/wallpapers/RedWay/contents/images/1920x1080.png",
+            os.path.expanduser("~/Загрузки/RedWay.png"),
+            os.path.expanduser("~/Downloads/RedWay.png")
+        ]
+        wp = next((x for x in wall_paths if os.path.exists(x)), None)
+        if wp:
+            screen_sz = app.primaryScreen().size()
+            pix = QPixmap(wp).scaled(screen_sz, Qt.AspectRatioMode.KeepAspectRatioByExpanding, Qt.TransformationMode.SmoothTransformation)
+            bg_lbl.setPixmap(pix)
+            bg_lbl.setGeometry(0, 0, screen_sz.width(), screen_sz.height())
+            blur = QGraphicsBlurEffect()
+            blur.setBlurRadius(28)
+            bg_lbl.setGraphicsEffect(blur)
+
+            dim = QLabel(shell)
+            dim.setGeometry(0, 0, screen_sz.width(), screen_sz.height())
+            dim.setStyleSheet("background-color: rgba(10, 10, 10, 0.48);")
+
         lay = QVBoxLayout(shell)
         lay.addWidget(win, 0, Qt.AlignmentFlag.AlignCenter)
         shell.showFullScreen()
