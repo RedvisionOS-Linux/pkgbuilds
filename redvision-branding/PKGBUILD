@@ -1,6 +1,6 @@
 pkgname=redvision-branding
 pkgver=2.0
-pkgrel=1
+pkgrel=2
 pkgdesc="System branding, os-release and KDE Plasma About logo for Redvision OS"
 arch=('any')
 license=('GPL3')
