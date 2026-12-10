@@ -21,7 +21,7 @@ jobs:
 
       - name: Скачивание репозитория repo
         run: |
-          git clone https://x-access-token:${{ secrets.REPO_TOKEN }}@https://github.com /repo
+          git clone https://x-access-token:${{ secrets.REPO_TOKEN }}@github.com/RedvisionOS-Linux/repo /repo
           mkdir -p /repo/x86_64
 
       - name: Компиляция всех пакетов
