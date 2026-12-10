@@ -300,6 +300,7 @@ class InstallWorker(QThread):
                 self.run_cmd(f"arch-chroot /mnt grub-install --target=i386-pc {base_disk}")
 
             self.run_cmd("grep -q ^GRUB_COLOR_HIGHLIGHT /mnt/etc/default/grub || echo 'GRUB_COLOR_NORMAL=\"light-gray/black\"\nGRUB_COLOR_HIGHLIGHT=\"white/red\"\nGRUB_SAVEDEFAULT=true\nGRUB_DEFAULT=saved' >> /mnt/etc/default/grub")
+            self.run_cmd("grep -q ^GRUB_THEME /mnt/etc/default/grub || echo 'GRUB_THEME=\"/usr/share/grub/themes/redvision/theme.txt\"\nGRUB_GFXMODE=1920x1080,auto' >> /mnt/etc/default/grub")
             self.run_cmd("arch-chroot /mnt grub-mkconfig -o /boot/grub/grub.cfg")
             self.run_cmd("arch-chroot /mnt systemctl enable NetworkManager sddm bluetooth")
 
