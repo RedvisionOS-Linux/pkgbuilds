@@ -313,6 +313,7 @@ PlasmoidItem {
                         Layout.fillHeight: true
                         visible: root.searchQuery.trim() === "" && !root.showAllApps
                         contentHeight: Math.ceil(root.pinnedApps.length / 6) * 86
+                        interactive: root.dragFromIndex === -1
                         clip: true
 
                         Item {
@@ -399,6 +400,7 @@ PlasmoidItem {
 
                                     MouseArea {
                                         id: pinMouse
+                                        preventStealing: root.dragFromIndex !== -1
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         acceptedButtons: Qt.LeftButton | Qt.RightButton
