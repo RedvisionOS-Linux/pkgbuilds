@@ -9,8 +9,8 @@ from PyQt6.QtCore import Qt, QThread, pyqtSignal, QSize
 from PyQt6.QtGui import QIcon, QPainter, QPen, QColor, QPixmap
 
 IS_WIN = sys.platform.startswith("win")
-GITHUB_API_LATEST = "https://" + "https://github.com" + "repos/RedvisionOS-Linux/iso/releases/latest"
-ARCH_ISO_URL = "https://" + "https://pkgbuild.com" + "iso/latest/archlinux-x86_64.iso"
+GITHUB_API_LATEST = "https://github.com"
+ARCH_ISO_URL = "https://pkgbuild.com"
 
 
 class PrepareIsoWorker(QThread):
@@ -39,9 +39,7 @@ class PrepareIsoWorker(QThread):
                 downloaded += len(chunk)
                 if total > 0:
                     pct = int(downloaded * 100 / total)
-                    mb_done = downloaded / (1024 * 1024)
-                    mb_tot = total / (1024 * 1024)
-                    self.progress.emit(pct, f"{prefix_label} {mb_done:.0f} / {mb_tot:.0f} МБ ({pct}%)")
+                    self.progress.emit(pct, f"{prefix_label} {downloaded/(1024*1024):.0f} / {total/(1024*1024):.0f} МБ ({pct}%)")
                 else:
                     self.progress.emit(0, f"{prefix_label} {downloaded/(1024*1024):.0f} МБ...")
 
@@ -131,7 +129,7 @@ class FlashUsbWorker(QThread):
         except subprocess.CalledProcessError:
             self.finished.emit(False, "Ошибка при записи на USB или отмена прав администратора.")
         except PermissionError:
-            self.finished.emit(False, "Запустите Redvision Downloader от имени Администратора для записи на USB!")
+            self.finished.emit(False, "Запустите Redvision Downloader от имени Администратора!")
         except Exception as e:
             self.finished.emit(False, str(e))
 
@@ -270,7 +268,7 @@ tb.addWidget(b)
 ml.addLayout(tb)
 self.stack = QStackedWidget()
 ml.addWidget(self.stack)
-# ЭКРАН 1: Выбор и загрузка ОС
+# ЭКРАН 1
 page1 = QWidget()
 p1 = QVBoxLayout(page1)
 p1.setContentsMargins(0, 0, 0, 0)
@@ -298,7 +296,7 @@ self.btn_download.setCursor(Qt.CursorShape.PointingHandCursor)
 self.btn_download.clicked.connect(self.start_download)
 p1.addWidget(self.btn_download)
 self.stack.addWidget(page1)
-# ЭКРАН 2: Выбор действия (Записать на USB или Сохранить ISO)
+# ЭКРАН 2
 page2 = QWidget()
 p2 = QVBoxLayout(page2)
 p2.setContentsMargins(0, 0, 0, 0)
