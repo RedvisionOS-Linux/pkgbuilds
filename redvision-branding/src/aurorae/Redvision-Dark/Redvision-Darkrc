@@ -6,7 +6,7 @@ ButtonWidth=32
 ButtonHeight=32
 ButtonSpacing=2
 ButtonMarginTop=0
-PaddingLeft=6
+PaddingLeft=12
 PaddingRight=4
 PaddingTop=0
 PaddingBottom=0
@@ -14,7 +14,7 @@ Shadow=false
 ExplicitButtonSpacer=4
 ActiveTextColor=245,245,245
 InactiveTextColor=140,140,140
-ButtonsOnLeft=M
+ButtonsOnLeft=
 ButtonsOnRight=IAX
 
 [Layout]
