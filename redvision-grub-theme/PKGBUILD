@@ -1,12 +1,12 @@
 pkgname=redvision-grub-theme
-pkgver=1.0
+pkgver=1.1
 pkgrel=1
 pkgdesc="Dark red graphic GRUB2 theme for Redvision OS"
 arch=('any')
 url="https://github.com"
 license=('MIT')
 depends=('grub')
-makedepends=('python' 'python-pillow' 'ttf-jetbrains-mono-nerd' 'grub')
+makedepends=('python' 'python-pillow' 'grub')
 source=()
 
 package() {
@@ -16,12 +16,16 @@ package() {
     python3 "$startdir/src/generate_assets.py" "$themedir"
     install -Dm644 "$startdir/src/theme.txt" "$themedir/theme.txt"
 
-    local font_reg=$(find /usr/share/fonts -name "JetBrainsMonoNerdFont-Regular.ttf" | head -n 1)
-    local font_bold=$(find /usr/share/fonts -name "JetBrainsMonoNerdFont-Bold.ttf" | head -n 1)
+    local font_reg=$(find /usr/share/fonts -iname "*JetBrainsMono*Regular*.ttf" -o -iname "*DejaVuSans.ttf" | head -n 1)
+    local font_bold=$(find /usr/share/fonts -iname "*JetBrainsMono*Bold*.ttf" -o -iname "*DejaVuSans-Bold.ttf" | head -n 1)
+    [ -z "$font_reg" ] && font_reg=$(find /usr/share/fonts -name "*.ttf" | head -n 1)
+    [ -z "$font_bold" ] && font_bold="$font_reg"
 
-    grub-mkfont -s 16 -o "$themedir/jetbrains-16.pf2" "$font_reg"
-    grub-mkfont -s 14 -o "$themedir/jetbrains-14.pf2" "$font_reg"
-    grub-mkfont -s 15 -o "$themedir/jetbrains-15.pf2" "$font_reg"
-    grub-mkfont -s 16 -b -o "$themedir/jetbrains-bold-16.pf2" "$font_bold"
-    grub-mkfont -s 28 -b -o "$themedir/jetbrains-bold-28.pf2" "$font_bold"
+    if [ -n "$font_reg" ]; then
+        grub-mkfont -s 16 -o "$themedir/jetbrains-16.pf2" "$font_reg"
+        grub-mkfont -s 14 -o "$themedir/jetbrains-14.pf2" "$font_reg"
+        grub-mkfont -s 15 -o "$themedir/jetbrains-15.pf2" "$font_reg"
+        grub-mkfont -s 16 -b -o "$themedir/jetbrains-bold-16.pf2" "$font_bold"
+        grub-mkfont -s 28 -b -o "$themedir/jetbrains-bold-28.pf2" "$font_bold"
+    fi
 }
