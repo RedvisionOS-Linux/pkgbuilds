@@ -1,6 +1,6 @@
 pkgname=redvision-branding
 pkgver=2.2
-pkgrel=4
+pkgrel=5
 pkgdesc="System branding, RedWay & RedNya wallpapers, os-release and KDE logo for Redvision OS"
 arch=('any')
 license=('GPL3')
@@ -8,6 +8,7 @@ source=('redvision-logo.svg' 'os-release' 'kcm-about-distrorc' 'redvision-brandi
 sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 package() {
+    install -Dm644 "$startdir/src/color-schemes/RedvisionDark.colors" "$pkgdir/usr/share/color-schemes/RedvisionDark.colors"
     install -d "$pkgdir/usr/share/aurorae/themes/Redvision-Dark"
     cp -r "$startdir/src/aurorae/Redvision-Dark/"* "$pkgdir/usr/share/aurorae/themes/Redvision-Dark/"
     install -Dm644 "$srcdir/redvision-logo.svg" "$pkgdir/usr/share/pixmaps/redvision-logo.svg"

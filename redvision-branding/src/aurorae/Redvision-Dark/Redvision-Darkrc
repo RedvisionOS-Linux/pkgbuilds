@@ -12,6 +12,10 @@ PaddingTop=2
 PaddingBottom=2
 Shadow=false
 ExplicitButtonSpacer=4
+ActiveTextColor=245,245,245
+InactiveTextColor=150,150,150
+ButtonsOnLeft=M
+ButtonsOnRight=IAX
 
 [Layout]
 BorderLeft=1
@@ -22,3 +26,5 @@ TitleEdgeTop=0
 TitleEdgeBottom=0
 TitleEdgeLeft=8
 TitleEdgeRight=8
+BorderRadius=0
+NoBlur=true
