@@ -1,0 +1,12 @@
+[kdeglobals][General]
+ColorScheme=RedvisionLight
+
+[kdeglobals][KDE]
+widgetStyle=Breeze
+
+[plasmarc][Theme]
+name=breeze-light
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.klassy
+theme=Klassy

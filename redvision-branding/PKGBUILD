@@ -1,6 +1,6 @@
 pkgname=redvision-branding
 pkgver=2.2
-pkgrel=18
+pkgrel=19
 pkgdesc="System branding, RedWay & RedNya wallpapers, os-release and KDE logo for Redvision OS"
 arch=('any')
 license=('GPL3')
@@ -8,6 +8,9 @@ source=('redvision-logo.svg' 'os-release' 'kcm-about-distrorc' 'redvision-brandi
 sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 package() {
+    mkdir -p "$pkgdir/usr/share/plasma/look-and-feel"
+    cp -r "$startdir/src/look-and-feel/org.redvision.dark" "$pkgdir/usr/share/plasma/look-and-feel/"
+    cp -r "$startdir/src/look-and-feel/org.redvision.light" "$pkgdir/usr/share/plasma/look-and-feel/"
     install -Dm644 "$startdir/src/color-schemes/RedvisionDark.colors" "$pkgdir/usr/share/color-schemes/RedvisionDark.colors"
     install -d "$pkgdir/usr/share/aurorae/themes/Redvision-Dark"
     cp -r "$startdir/src/aurorae/Redvision-Dark/"* "$pkgdir/usr/share/aurorae/themes/Redvision-Dark/"

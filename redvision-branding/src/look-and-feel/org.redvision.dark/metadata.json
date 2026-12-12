@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "Redvision OS" }],
+        "Category": "Global Themes",
+        "Description": "Тёмная тема оформления Redvision OS",
+        "Id": "org.redvision.dark",
+        "License": "GPL-3.0",
+        "Name": "Redvision Dark"
+    }
+}
