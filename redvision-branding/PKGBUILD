@@ -1,6 +1,6 @@
 pkgname=redvision-branding
 pkgver=2.2
-pkgrel=13
+pkgrel=14
 pkgdesc="System branding, RedWay & RedNya wallpapers, os-release and KDE logo for Redvision OS"
 arch=('any')
 license=('GPL3')
