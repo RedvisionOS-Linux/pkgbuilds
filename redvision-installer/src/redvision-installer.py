@@ -62,10 +62,10 @@ class InstallWorker(QThread):
             self.progress.emit(5, "Подготовка разделов...")
             self.run_cmd("umount -R /mnt 2>/dev/null || true", False)
             if c["mode"] == "wipe_disk":
-                self.run_cmd(f"parted -s {dev} mklabel gpt && parted -s {dev} mkpart EFI fat32 1MiB 513MiB && parted -s {dev} set 1 esp on && parted -s {dev} mkpart ROOT {fs} 513MiB 100%")
+                self.run_cmd(f"parted -s {dev} mklabel gpt && parted -s {dev} mkpart BIOS 1MiB 3MiB && parted -s {dev} set 1 bios_grub on && parted -s {dev} mkpart EFI fat32 3MiB 515MiB && parted -s {dev} set 2 esp on && parted -s {dev} mkpart ROOT {fs} 515MiB 100%")
                 if not self.preview: time.sleep(1.5)
                 sep = "p" if ("nvme" in dev or "mmcblk" in dev) else ""
-                efi, root = f"{dev}{sep}1", f"{dev}{sep}2"
+                efi, root = f"{dev}{sep}2", f"{dev}{sep}3"
                 self.run_cmd(f"mkfs.fat -F32 {efi}")
             else:
                 root, efi = dev, c.get("efi_dev", "")
