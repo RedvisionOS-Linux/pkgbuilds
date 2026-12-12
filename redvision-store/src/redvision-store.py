@@ -594,7 +594,7 @@ class RedvisionStore(QMainWindow):
             self.lib_info.setText(str(e))
 
     def run_cmd(self, cmd):
-        subprocess.Popen(["konsole", "-e", "bash", "-c", f"{cmd}; echo; read -p 'Готово! Нажмите Enter для закрытия...'"])
+        subprocess.Popen(["konsole", "-e", "bash", "-c", f"{cmd}; echo; kbuildsycoca6 --noincremental 2>/dev/null || true; read -p 'Готово! Нажмите Enter для закрытия...'"])
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Path
+Target = usr/share/applications/*.desktop
+
+[Action]
+Description = Обновление кэша приложений меню Пуск KDE Plasma...
+When = PostTransaction
+Exec = /bin/bash -c 'for u in $(who | awk "{print \$1}" | sort -u); do uid=$(id -u "$u" 2>/dev/null); [ -n "$uid" ] && su - "$u" -c "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus kbuildsycoca6 --noincremental" >/dev/null 2>&1 || true; done'

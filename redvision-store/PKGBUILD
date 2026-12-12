@@ -1,6 +1,6 @@
 pkgname=redvision-store
 pkgver=1.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Modern Microsoft Store-style package manager for Redvision OS (Pacman, AUR, Flatpak)"
 arch=('any')
 license=('GPL3')

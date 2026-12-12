@@ -1,16 +1,17 @@
 pkgname=redvision-settings
 pkgver=1.4
-pkgrel=2
+pkgrel=3
 pkgdesc="Default KDE Plasma panel layout, themes and terminal config for Redvision OS"
 arch=('any')
 url="https://github.com/RedvisionOS-Linux"
 license=('MIT')
 depends=('starship')
 install=redvision-settings.install
-source=('skel.tar.gz')
-sha256sums=('SKIP')
+source=('skel.tar.gz' 'redvision-menu-refresh.hook')
+sha256sums=('SKIP' 'SKIP')
 
 package() {
+    install -Dm644 "$srcdir/redvision-menu-refresh.hook" "$pkgdir/usr/share/libalpm/hooks/99-redvision-menu-refresh.hook"
     mkdir -p "$pkgdir/etc/skel"
     tar -xzf "$srcdir/skel.tar.gz" -C "$pkgdir/etc/skel"
 }
