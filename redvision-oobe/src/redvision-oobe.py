@@ -300,7 +300,22 @@ class RedvisionOOBE(QMainWindow):
 
         root.addWidget(right)
         self.scan_wifi()
-        self.switch_page(0)
+        if self.is_oobe:
+            # В OOBE оставляем только 1..4
+            for idx in [4, 5, 6, 7]:
+                self.nav_buttons[idx].setVisible(False)
+            self.switch_page(0)
+        else:
+            # В Центре управления оставляем 4..8
+            for idx in [0, 1, 2]:
+                self.nav_buttons[idx].setVisible(False)
+            # Перенумеровываем видимые кнопки в Центре управления
+            visible_names = ["1. Меню Пуск", "2. Игры и сеть", "3. Программы", "4. Твики и система", "5. Обслуживание"]
+            for btn, name in zip(self.nav_buttons[3:], visible_names):
+                btn.setText(name)
+            self.btn_back.setVisible(False)
+            self.btn_next.setVisible(False)
+            self.switch_page(3)
 
     def switch_page(self, idx):
         old_idx = self.stack.currentIndex()
@@ -319,12 +334,17 @@ class RedvisionOOBE(QMainWindow):
             btn.setObjectName("NavBtnActive" if i == idx else "NavBtn")
             btn.style().unpolish(btn)
             btn.style().polish(btn)
-        self.btn_back.setVisible(idx > 0)
-        self.btn_next.setText("Завершить" if idx == self.stack.count() - 1 else "Далее")
+        if self.is_oobe:
+            self.btn_back.setVisible(idx > 0)
+            self.btn_next.setVisible(True)
+            self.btn_next.setText("Завершить" if idx == 3 else "Далее")
+        else:
+            self.btn_back.setVisible(False)
+            self.btn_next.setVisible(False)
 
     def go_next(self):
         idx = self.stack.currentIndex()
-        if idx < self.stack.count() - 1:
+        if idx < (3 if self.is_oobe else self.stack.count() - 1):
             self.switch_page(idx + 1)
         else:
             self.finish_app()
