@@ -1,9 +1,9 @@
 pkgname=klassy
 pkgver=6.7.3.r1
-pkgrel=2
+pkgrel=3
 pkgdesc="Window Decoration for Redvision OS (minimal Klassy KWin decoration fork)"
 arch=('x86_64')
-url="https://https://github.com"
+url="https://github.com/RedvisionOS-Linux/klassy"
 license=('GPL-2.0-or-later')
 depends=(
     'gcc-libs' 'glibc' 'kcmutils' 'kcolorscheme' 'kconfig'
@@ -11,7 +11,7 @@ depends=(
     'kiconthemes' 'kwindowsystem' 'qt6-base' 'qt6-svg'
 )
 makedepends=('extra-cmake-modules' 'cmake' 'ninja' 'git' 'gettext')
-source=("git+https://https://github.com.git#branch=plasma6.6")
+source=("git+https://github.com/RedvisionOS-Linux/klassy.git#branch=plasma6.6")
 sha256sums=('SKIP')
 
 build() {
