@@ -9,8 +9,8 @@ from PyQt6.QtCore import Qt, QThread, pyqtSignal, QSize
 from PyQt6.QtGui import QIcon, QPainter, QPen, QColor, QPixmap
 
 IS_WIN = sys.platform.startswith("win")
-GITHUB_API_LATEST = "https://github.com"
-ARCH_ISO_URL = "https://pkgbuild.com"
+GITHUB_API_LATEST = "https://github.com" + "/repos/RedvisionOS-Linux/iso/releases/latest"
+ARCH_ISO_URL = "https://pkgbuild.com" + "/iso/latest/archlinux-x86_64.iso"
 
 
 class PrepareIsoWorker(QThread):
@@ -216,11 +216,11 @@ class RedvisionDownloader(QMainWindow):
                 font-size: 13px;
             }
             QPushButton#ActionBtn:hover { background-color: #E02020; }
-QPushButton#ActionBtn:disabled { background-color: #332222; color: #777777; }
-QPushButton#SecondaryBtn {
-background-color: #222222;
-color: #FFFFFF;
-border: 1px solid #3A3A3A;
+            QPushButton#ActionBtn:disabled { background-color: #332222; color: #777777; }
+            QPushButton#SecondaryBtn {
+                background-color: #222222;
+                color: #FFFFFF;
+                border: 1px solid #3A3A3A;
 border-radius: 8px;
 padding: 12px 16px;
 font-weight: bold;
@@ -268,7 +268,6 @@ tb.addWidget(b)
 ml.addLayout(tb)
 self.stack = QStackedWidget()
 ml.addWidget(self.stack)
-# ЭКРАН 1
 page1 = QWidget()
 p1 = QVBoxLayout(page1)
 p1.setContentsMargins(0, 0, 0, 0)
@@ -296,7 +295,6 @@ self.btn_download.setCursor(Qt.CursorShape.PointingHandCursor)
 self.btn_download.clicked.connect(self.start_download)
 p1.addWidget(self.btn_download)
 self.stack.addWidget(page1)
-# ЭКРАН 2
 page2 = QWidget()
 p2 = QVBoxLayout(page2)
 p2.setContentsMargins(0, 0, 0, 0)
@@ -435,7 +433,8 @@ QApplication.processEvents()
 shutil.copy2(self.ready_iso_path, save_path)
 self.pbar_flash.setValue(100)
 self.lbl_flash_status.setText(f"ISO сохранён: {save_path}")
-QMessageBox.information(self, "Сохранено", f"ISO-образ успешно сохранён:\n{save_path}")
+QMessageBox.information(self, "Сохранено", f"ISO-образ успешно сохранён:
+{save_path}")
 except Exception as e:
 QMessageBox.critical(self, "Ошибка сохранения", str(e))
 def flash_to_usb(self):
@@ -445,7 +444,9 @@ QMessageBox.warning(self, "Внимание", "Подключите USB-флеш
 return
 ans = QMessageBox.warning(
 self, "Подтверждение записи",
-f"Все данные на накопителе {self.combo_usb.currentText()} будут безвозвратно уничтожены!\n\nЗаписать образ?",
+f"Все данные на накопителе {self.combo_usb.currentText()} будут безвозвратно уничтожены!
+
+Записать образ?",
 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
 )
 if ans != QMessageBox.StandardButton.Yes:
