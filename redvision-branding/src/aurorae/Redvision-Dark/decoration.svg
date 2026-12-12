@@ -1,11 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60" viewBox="0 0 100 60">
   <g id="decoration-center"><rect x="10" y="10" width="20" height="20" fill="#141414"/></g>
-  <g id="decoration-top"><rect x="10" y="0" width="20" height="10" fill="#141414"/><rect x="10" y="0" width="20" height="1" fill="#2E2E2E"/></g>
-  <g id="decoration-bottom"><rect x="10" y="30" width="20" height="10" fill="#141414"/><rect x="10" y="39" width="20" height="1" fill="#2E2E2E"/></g>
-  <g id="decoration-left"><rect x="0" y="10" width="10" height="20" fill="#141414"/><rect x="0" y="10" width="1" height="20" fill="#2E2E2E"/></g>
-  <g id="decoration-right"><rect x="30" y="10" width="10" height="20" fill="#141414"/><rect x="39" y="10" width="1" height="20" fill="#2E2E2E"/></g>
-  <g id="decoration-topleft"><rect x="0" y="0" width="10" height="10" fill="#141414"/><rect x="0" y="0" width="10" height="1" fill="#2E2E2E"/><rect x="0" y="0" width="1" height="10" fill="#2E2E2E"/></g>
-  <g id="decoration-topright"><rect x="30" y="0" width="10" height="10" fill="#141414"/><rect x="30" y="0" width="10" height="1" fill="#2E2E2E"/><rect x="39" y="0" width="1" height="10" fill="#2E2E2E"/></g>
-  <g id="decoration-bottomleft"><rect x="0" y="30" width="10" height="10" fill="#141414"/><rect x="0" y="30" width="1" height="10" fill="#2E2E2E"/><rect x="0" y="39" width="10" height="1" fill="#2E2E2E"/></g>
-  <g id="decoration-bottomright"><rect x="30" y="30" width="10" height="10" fill="#141414"/><rect x="39" y="30" width="1" height="10" fill="#2E2E2E"/><rect x="30" y="39" width="10" height="1" fill="#2E2E2E"/></g>
+  <g id="decoration-top"><rect x="10" y="0" width="20" height="10" fill="#141414"/></g>
+  <g id="decoration-bottom"><rect x="10" y="30" width="20" height="10" fill="#141414"/></g>
+  <g id="decoration-left"><rect x="0" y="10" width="10" height="20" fill="#141414"/></g>
+  <g id="decoration-right"><rect x="30" y="10" width="10" height="20" fill="#141414"/></g>
+
+  <g id="decoration-topleft"><path d="M 10,0 L 8,0 A 8,8 0 0 0 0,8 L 0,10 L 10,10 Z" fill="#141414"/></g>
+  <g id="decoration-topright"><path d="M 30,0 L 32,0 A 8,8 0 0 1 40,8 L 40,10 L 30,10 Z" fill="#141414"/></g>
+  <g id="decoration-bottomleft"><rect x="0" y="30" width="10" height="10" fill="#141414"/></g>
+  <g id="decoration-bottomright"><rect x="30" y="30" width="10" height="10" fill="#141414"/></g>
+
+  <g id="mask-center" transform="translate(50,0)"><rect x="10" y="10" width="20" height="20" fill="#000000"/></g>
+  <g id="mask-top" transform="translate(50,0)"><rect x="10" y="0" width="20" height="10" fill="#000000"/></g>
+  <g id="mask-bottom" transform="translate(50,0)"><rect x="10" y="30" width="20" height="10" fill="#000000"/></g>
+  <g id="mask-left" transform="translate(50,0)"><rect x="0" y="10" width="10" height="20" fill="#000000"/></g>
+  <g id="mask-right" transform="translate(50,0)"><rect x="30" y="10" width="10" height="20" fill="#000000"/></g>
+  <g id="mask-topleft" transform="translate(50,0)"><path d="M 10,0 L 8,0 A 8,8 0 0 0 0,8 L 0,10 L 10,10 Z" fill="#000000"/></g>
+  <g id="mask-topright" transform="translate(50,0)"><path d="M 30,0 L 32,0 A 8,8 0 0 1 40,8 L 40,10 L 30,10 Z" fill="#000000"/></g>
+  <g id="mask-bottomleft" transform="translate(50,0)"><rect x="0" y="30" width="10" height="10" fill="#000000"/></g>
+  <g id="mask-bottomright" transform="translate(50,0)"><rect x="30" y="30" width="10" height="10" fill="#000000"/></g>
 </svg>

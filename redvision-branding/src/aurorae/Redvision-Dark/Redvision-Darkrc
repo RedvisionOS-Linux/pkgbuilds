@@ -26,5 +26,5 @@ TitleEdgeTop=0
 TitleEdgeBottom=0
 TitleEdgeLeft=10
 TitleEdgeRight=4
-BorderRadius=0
-NoBlur=true
+BorderRadius=8
+NoBlur=false
