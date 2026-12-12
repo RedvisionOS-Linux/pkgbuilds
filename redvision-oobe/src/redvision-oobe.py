@@ -412,6 +412,24 @@ class RedvisionOOBE(QMainWindow):
         except Exception as e:
             QMessageBox.critical(self, "Ошибка", str(e))
 
+    def patch_appletsrc_preset(self, path, preset):
+        if not os.path.exists(path):
+            return
+        txt = open(path, "r", encoding="utf-8").read()
+        if "layoutPreset=" in txt:
+            txt = re.sub(r"layoutPreset=.*", f"layoutPreset={preset}", txt)
+        else:
+            # Находим ID апплета win11start и дописываем layoutPreset в его секцию [Configuration][General]
+            m = re.search(r"\[Containments\]\[(\d+)\]\[Applets\]\[(\d+)\][^\[]*plugin=.*win11start", txt)
+            if m:
+                c_id, a_id = m.group(1), m.group(2)
+                sec = f"[Containments][{c_id}][Applets][{a_id}][Configuration][General]"
+                if sec in txt:
+                    txt = txt.replace(sec, f"{sec}\nlayoutPreset={preset}", 1)
+                else:
+                    txt += f"\n{sec}\nlayoutPreset={preset}\n"
+        open(path, "w", encoding="utf-8").write(txt)
+
     def apply_start_preset(self):
         btn = self.preset_group.checkedButton()
         if not btn:
@@ -420,13 +438,32 @@ class RedvisionOOBE(QMainWindow):
         if self.preview:
             QMessageBox.information(self, "Preview", f"[PREVIEW] Стиль меню Пуск: {preset}")
             return
-        cfg = os.path.expanduser("~/.config/plasma-org.kde.plasma.desktop-appletsrc")
-        if os.path.exists(cfg):
-            with open(cfg, "r", encoding="utf-8") as f:
-                s = re.sub(r"layoutPreset=.*", f"layoutPreset={preset}", f.read())
-            with open(cfg, "w", encoding="utf-8") as f:
-                f.write(s)
-            subprocess.Popen(["systemctl", "--user", "restart", "plasma-plasmashell"])
+
+        targets = [os.path.expanduser("~/.config/plasma-org.kde.plasma.desktop-appletsrc")]
+        if hasattr(self, "edit_user") and self.edit_user.text().strip():
+            u = self.edit_user.text().strip()
+            targets.append(f"/home/{u}/.config/plasma-org.kde.plasma.desktop-appletsrc")
+
+        for cfg in targets:
+            if os.path.exists(cfg):
+                try:
+                    self.patch_appletsrc_preset(cfg, preset)
+                except PermissionError:
+                    tmp_f = "/tmp/redvision-appletsrc.tmp"
+                    subprocess.run(["sudo", "cp", cfg, tmp_f], check=False)
+                    subprocess.run(["sudo", "chmod", "666", tmp_f], check=False)
+                    self.patch_appletsrc_preset(tmp_f, preset)
+                    subprocess.run(["sudo", "cp", tmp_f, cfg], check=False)
+
+        if os.path.exists("/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc"):
+            tmp_s = "/tmp/redvision-skel-appletsrc.tmp"
+            subprocess.run(["sudo", "cp", "/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc", tmp_s], check=False)
+            subprocess.run(["sudo", "chmod", "666", tmp_s], check=False)
+            self.patch_appletsrc_preset(tmp_s, preset)
+            subprocess.run(["sudo", "cp", tmp_s, "/etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc"], check=False)
+
+        subprocess.Popen(["systemctl", "--user", "restart", "plasma-plasmashell"])
+        QMessageBox.information(self, "Готово", f"Стиль меню Пуск ({preset}) применён!")
 
     def setup_zapret(self):
         cmd = "sudo pacman -Sy --needed zapret && sudo systemctl enable --now zapret"
