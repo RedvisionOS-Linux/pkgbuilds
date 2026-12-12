@@ -1,12 +1,12 @@
 pkgname=redvision-grub-theme
-pkgver=1.1
+pkgver=1.2
 pkgrel=1
 pkgdesc="Dark red graphic GRUB2 theme for Redvision OS"
 arch=('any')
 url="https://github.com"
 license=('MIT')
 depends=('grub')
-makedepends=('python' 'python-pillow' 'grub')
+makedepends=('python' 'grub')
 source=()
 
 package() {
