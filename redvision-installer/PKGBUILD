@@ -1,6 +1,6 @@
 pkgname=redvision-installer
 pkgver=2.1
-pkgrel=12
+pkgrel=13
 pkgdesc="Windows 11 style graphical OS installer for Redvision OS"
 arch=('any')
 url="https://github.com/RedvisionOS-Linux"

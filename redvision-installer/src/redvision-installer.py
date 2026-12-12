@@ -108,6 +108,7 @@ class InstallWorker(QThread):
                 open("/mnt/etc/hostname", "w").write("redvision-pc\n")
 
             self.run_cmd("arch-chroot /mnt userdel -r liveuser 2>/dev/null || true", False)
+            self.run_cmd("rm -f /mnt/etc/skel/Desktop/redvision-installer.desktop /mnt/home/redvision-setup/Desktop/redvision-installer.desktop", False)
             self.run_cmd("arch-chroot /mnt useradd -m -G wheel -s /bin/bash redvision-setup && arch-chroot /mnt passwd -d redvision-setup")
             if not self.preview:
                 os.makedirs("/mnt/etc/sudoers.d", exist_ok=True)
@@ -115,6 +116,8 @@ class InstallWorker(QThread):
                 os.chmod("/mnt/etc/sudoers.d/99-redvision-oobe", 0o440)
                 os.makedirs("/mnt/home/redvision-setup/.config", exist_ok=True)
                 open("/mnt/home/redvision-setup/.config/redvision-oobe-pending", "w").write("1\n")
+                os.makedirs("/mnt/home/redvision-setup/.config/autostart", exist_ok=True)
+                open("/mnt/home/redvision-setup/.config/autostart/redvision-oobe.desktop", "w").write("[Desktop Entry]\nName=Redvision OOBE\nExec=redvision-oobe --autostart\nType=Application\n")
                 os.makedirs("/mnt/etc/sddm.conf.d", exist_ok=True)
                 open("/mnt/etc/sddm.conf.d/autologin.conf", "w").write("[Autologin]\nUser=redvision-setup\nSession=plasma\n")
             self.run_cmd("arch-chroot /mnt chown -R redvision-setup:redvision-setup /home/redvision-setup")
@@ -140,6 +143,8 @@ class InstallWorker(QThread):
             else:
                 bd = dev.rstrip("0123456789")[:-1] if dev.rstrip("0123456789").endswith("p") else dev.rstrip("0123456789")
                 self.run_cmd(f"arch-chroot /mnt grub-install --target=i386-pc {bd}")
+            self.run_cmd("grep -q '^GRUB_THEME=' /mnt/etc/default/grub || echo 'GRUB_THEME=\"/usr/share/grub/themes/redvision/theme.txt\"' >> /mnt/etc/default/grub")
+            self.run_cmd("grep -q '^GRUB_GFXMODE=' /mnt/etc/default/grub || echo 'GRUB_GFXMODE=1920x1080,auto' >> /mnt/etc/default/grub")
             self.run_cmd("arch-chroot /mnt grub-mkconfig -o /boot/grub/grub.cfg && arch-chroot /mnt systemctl enable NetworkManager sddm bluetooth")
             self.run_cmd("if ls /sys/class/power_supply/BAT* >/dev/null 2>&1; then arch-chroot /mnt pacman -Sy --noconfirm --needed power-profiles-daemon && arch-chroot /mnt systemctl enable power-profiles-daemon.service; fi", False)
 
