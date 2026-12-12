@@ -1,31 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
   <g id="decoration-center"><rect x="10" y="10" width="20" height="20" fill="#141414"/></g>
-  <g id="decoration-top"><rect x="10" y="0" width="20" height="10" fill="#141414"/></g>
+  <g id="decoration-top"><rect x="10" y="0" width="20" height="10" fill="#141414"/><rect x="10" y="0" width="20" height="1" fill="#2E2E2E"/></g>
   <g id="decoration-bottom"><rect x="10" y="30" width="20" height="10" fill="#141414"/><rect x="10" y="39" width="20" height="1" fill="#2E2E2E"/></g>
   <g id="decoration-left"><rect x="0" y="10" width="10" height="20" fill="#141414"/><rect x="0" y="10" width="1" height="20" fill="#2E2E2E"/></g>
   <g id="decoration-right"><rect x="30" y="10" width="10" height="20" fill="#141414"/><rect x="39" y="10" width="1" height="20" fill="#2E2E2E"/></g>
-  <g id="decoration-topleft"><rect x="0" y="0" width="10" height="10" fill="#141414"/></g>
-  <g id="decoration-topright"><rect x="30" y="0" width="10" height="10" fill="#141414"/></g>
-  <g id="decoration-bottomleft"><rect x="0" y="30" width="10" height="10" fill="#141414"/></g>
-  <g id="decoration-bottomright"><rect x="30" y="30" width="10" height="10" fill="#141414"/></g>
 
-  <g id="close-active" transform="translate(50,0)"><rect width="38" height="28" rx="6" fill="transparent"/><path d="M14,9 L24,19 M24,9 L14,19" stroke="#CCCCCC" stroke-width="1.3" stroke-linecap="round"/></g>
-  <g id="close-inactive" transform="translate(50,0)"><rect width="38" height="28" rx="6" fill="transparent"/><path d="M14,9 L24,19 M24,9 L14,19" stroke="#777777" stroke-width="1.3" stroke-linecap="round"/></g>
-  <g id="close-hover" transform="translate(50,32)"><rect width="38" height="28" rx="6" fill="#E81123"/><path d="M14,9 L24,19 M24,9 L14,19" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/></g>
-  <g id="close-pressed" transform="translate(50,64)"><rect width="38" height="28" rx="6" fill="#B80D1B"/><path d="M14,9 L24,19 M24,9 L14,19" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/></g>
+  <!-- Гладкий левый верхний угол (r=8) -->
+  <g id="decoration-topleft">
+    <path d="M 10,0 L 8,0 A 8,8 0 0 0 0,8 L 0,10 L 10,10 Z" fill="#141414"/>
+    <path d="M 10,0.5 L 8,0.5 A 7.5,7.5 0 0 0 0.5,8 L 0.5,10" fill="none" stroke="#2E2E2E" stroke-width="1"/>
+  </g>
 
-  <g id="maximize-active" transform="translate(95,0)"><rect width="38" height="28" rx="6" fill="transparent"/><rect x="14" y="9" width="10" height="10" fill="none" stroke="#CCCCCC" stroke-width="1.3"/></g>
-  <g id="maximize-inactive" transform="translate(95,0)"><rect width="38" height="28" rx="6" fill="transparent"/><rect x="14" y="9" width="10" height="10" fill="none" stroke="#777777" stroke-width="1.3"/></g>
-  <g id="maximize-hover" transform="translate(95,32)"><rect width="38" height="28" rx="6" fill="#2B2B2B"/><rect x="14" y="9" width="10" height="10" fill="none" stroke="#FFFFFF" stroke-width="1.3"/></g>
-  <g id="maximize-pressed" transform="translate(95,64)"><rect width="38" height="28" rx="6" fill="#383838"/><rect x="14" y="9" width="10" height="10" fill="none" stroke="#FFFFFF" stroke-width="1.3"/></g>
+  <!-- Гладкий правый верхний угол (r=8) -->
+  <g id="decoration-topright">
+    <path d="M 30,0 L 32,0 A 8,8 0 0 1 40,8 L 40,10 L 30,10 Z" fill="#141414"/>
+    <path d="M 30,0.5 L 32,0.5 A 7.5,7.5 0 0 1 39.5,8 L 39.5,10" fill="none" stroke="#2E2E2E" stroke-width="1"/>
+  </g>
 
-  <g id="restore-active" transform="translate(140,0)"><rect width="38" height="28" rx="6" fill="transparent"/><rect x="14" y="11" width="8" height="8" fill="none" stroke="#CCCCCC" stroke-width="1.3"/><path d="M16,11 L16,9 L24,9 L24,17 L22,17" fill="none" stroke="#CCCCCC" stroke-width="1.3"/></g>
-  <g id="restore-inactive" transform="translate(140,0)"><rect width="38" height="28" rx="6" fill="transparent"/><rect x="14" y="11" width="8" height="8" fill="none" stroke="#777777" stroke-width="1.3"/><path d="M16,11 L16,9 L24,9 L24,17 L22,17" fill="none" stroke="#777777" stroke-width="1.3"/></g>
-  <g id="restore-hover" transform="translate(140,32)"><rect width="38" height="28" rx="6" fill="#2B2B2B"/><rect x="14" y="11" width="8" height="8" fill="none" stroke="#FFFFFF" stroke-width="1.3"/><path d="M16,11 L16,9 L24,9 L24,17 L22,17" fill="none" stroke="#FFFFFF" stroke-width="1.3"/></g>
-  <g id="restore-pressed" transform="translate(140,64)"><rect width="38" height="28" rx="6" fill="#383838"/><rect x="14" y="11" width="8" height="8" fill="none" stroke="#FFFFFF" stroke-width="1.3"/><path d="M16,11 L16,9 L24,9 L24,17 L22,17" fill="none" stroke="#FFFFFF" stroke-width="1.3"/></g>
-
-  <g id="minimize-active" transform="translate(50,100)"><rect width="38" height="28" rx="6" fill="transparent"/><line x1="14" y1="14" x2="24" y2="14" stroke="#CCCCCC" stroke-width="1.3" stroke-linecap="round"/></g>
-  <g id="minimize-inactive" transform="translate(50,100)"><rect width="38" height="28" rx="6" fill="transparent"/><line x1="14" y1="14" x2="24" y2="14" stroke="#777777" stroke-width="1.3" stroke-linecap="round"/></g>
-  <g id="minimize-hover" transform="translate(95,100)"><rect width="38" height="28" rx="6" fill="#2B2B2B"/><line x1="14" y1="14" x2="24" y2="14" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/></g>
-  <g id="minimize-pressed" transform="translate(140,100)"><rect width="38" height="28" rx="6" fill="#383838"/><line x1="14" y1="14" x2="24" y2="14" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/></g>
+  <g id="decoration-bottomleft"><rect x="0" y="30" width="10" height="10" fill="#141414"/><rect x="0" y="30" width="1" height="10" fill="#2E2E2E"/><rect x="0" y="39" width="10" height="1" fill="#2E2E2E"/></g>
+  <g id="decoration-bottomright"><rect x="30" y="30" width="10" height="10" fill="#141414"/><rect x="39" y="30" width="1" height="10" fill="#2E2E2E"/><rect x="30" y="39" width="10" height="1" fill="#2E2E2E"/></g>
 </svg>
