@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="184" height="32" viewBox="0 0 184 32">
-  <g id="active-center" transform="translate(0,0)"><rect width="46" height="32" rx="6" fill="transparent"/><line x1="16" y1="16" x2="30" y2="16" stroke="#E6E6E6" stroke-width="1.6" stroke-linecap="round"/></g>
-  <g id="inactive-center" transform="translate(46,0)"><rect width="46" height="32" rx="6" fill="transparent"/><line x1="16" y1="16" x2="30" y2="16" stroke="#757575" stroke-width="1.6" stroke-linecap="round"/></g>
-  <g id="hover-center" transform="translate(92,0)"><rect width="46" height="32" rx="6" fill="#2B2B2B"/><line x1="16" y1="16" x2="30" y2="16" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/></g>
-  <g id="pressed-center" transform="translate(138,0)"><rect width="46" height="32" rx="6" fill="#2B2B2B"/><line x1="16" y1="16" x2="30" y2="16" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/></g>
-  <g id="deactivated-center" transform="translate(46,0)"><rect width="46" height="32" rx="6" fill="transparent"/><line x1="16" y1="16" x2="30" y2="16" stroke="#757575" stroke-width="1.6" stroke-linecap="round"/></g>
+  <g id="active-center" transform="translate(0,0)"><rect width="46" height="32" fill="transparent"/><line x1="18" y1="16" x2="28" y2="16" stroke="#E0E0E0" stroke-width="1.1" stroke-linecap="round"/></g>
+  <g id="inactive-center" transform="translate(46,0)"><rect width="46" height="32" fill="transparent"/><line x1="18" y1="16" x2="28" y2="16" stroke="#757575" stroke-width="1.1" stroke-linecap="round"/></g>
+  <g id="hover-center" transform="translate(92,0)"><rect width="46" height="32" fill="#2B2B2B"/><line x1="18" y1="16" x2="28" y2="16" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round"/></g>
+  <g id="pressed-center" transform="translate(138,0)"><rect width="46" height="32" fill="#2B2B2B"/><line x1="18" y1="16" x2="28" y2="16" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round"/></g>
+  <g id="deactivated-center" transform="translate(46,0)"><rect width="46" height="32" fill="transparent"/><line x1="18" y1="16" x2="28" y2="16" stroke="#757575" stroke-width="1.1" stroke-linecap="round"/></g>
 </svg>

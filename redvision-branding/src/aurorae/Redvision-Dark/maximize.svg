@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="184" height="32" viewBox="0 0 184 32">
-  <g id="active-center" transform="translate(0,0)"><rect width="46" height="32" rx="6" fill="transparent"/><rect x="16" y="9" width="14" height="14" rx="1.5" fill="none" stroke="#E6E6E6" stroke-width="1.6"/></g>
-  <g id="inactive-center" transform="translate(46,0)"><rect width="46" height="32" rx="6" fill="transparent"/><rect x="16" y="9" width="14" height="14" rx="1.5" fill="none" stroke="#757575" stroke-width="1.6"/></g>
-  <g id="hover-center" transform="translate(92,0)"><rect width="46" height="32" rx="6" fill="#2B2B2B"/><rect x="16" y="9" width="14" height="14" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1.6"/></g>
-  <g id="pressed-center" transform="translate(138,0)"><rect width="46" height="32" rx="6" fill="#2B2B2B"/><rect x="16" y="9" width="14" height="14" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1.6"/></g>
-  <g id="deactivated-center" transform="translate(46,0)"><rect width="46" height="32" rx="6" fill="transparent"/><rect x="16" y="9" width="14" height="14" rx="1.5" fill="none" stroke="#757575" stroke-width="1.6"/></g>
+  <g id="active-center" transform="translate(0,0)"><rect width="46" height="32" fill="transparent"/><rect x="18" y="11" width="10" height="10" rx="1.5" fill="none" stroke="#E0E0E0" stroke-width="1.1"/></g>
+  <g id="inactive-center" transform="translate(46,0)"><rect width="46" height="32" fill="transparent"/><rect x="18" y="11" width="10" height="10" rx="1.5" fill="none" stroke="#757575" stroke-width="1.1"/></g>
+  <g id="hover-center" transform="translate(92,0)"><rect width="46" height="32" fill="#2B2B2B"/><rect x="18" y="11" width="10" height="10" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1.1"/></g>
+  <g id="pressed-center" transform="translate(138,0)"><rect width="46" height="32" fill="#2B2B2B"/><rect x="18" y="11" width="10" height="10" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1.1"/></g>
+  <g id="deactivated-center" transform="translate(46,0)"><rect width="46" height="32" fill="transparent"/><rect x="18" y="11" width="10" height="10" rx="1.5" fill="none" stroke="#757575" stroke-width="1.1"/></g>
 </svg>
