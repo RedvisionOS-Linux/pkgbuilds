@@ -1,6 +1,6 @@
 pkgname=klassy
 pkgver=6.7.3.r1
-pkgrel=6
+pkgrel=7
 pkgdesc="Window Decoration for Redvision OS (minimal Klassy KWin decoration fork)"
 arch=('x86_64')
 url="https://github.com/RedvisionOS-Linux/klassy"
