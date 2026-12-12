@@ -5,11 +5,11 @@ from PyQt6.QtWidgets import (
     QLabel, QPushButton, QToolButton, QStackedWidget, QLineEdit, QScrollArea,
     QGridLayout, QFrame, QComboBox, QMessageBox
 )
-from PyQt6.QtGui import QIcon
+from PyQt6.QtGui import QIcon, QPainter, QPixmap, QPen, QColor
 from PyQt6.QtCore import Qt, QSize, QThread, pyqtSignal
 
 QSS_MS_STORE = """
-QMainWindow, QWidget#MainBg { background-color: #141414; color: #F5F5F5; font-family: 'Segoe UI', 'JetBrainsMono Nerd Font', sans-serif; font-size: 13px; }
+QMainWindow, QWidget#MainBg { background-color: #141414; border: 1px solid #2E2E2E; color: #F5F5F5; font-family: 'Segoe UI', 'JetBrainsMono Nerd Font', sans-serif; font-size: 13px; }
 QFrame#NavRail { background-color: #1C1C1C; border-right: 1px solid #2A2A2A; }
 QToolButton#RailBtn { background-color: transparent; border: none; border-radius: 8px; padding: 10px 6px; color: #AAAAAA; font-size: 11px; }
 QToolButton#RailBtn:hover { background-color: #2A2A2A; color: #FFFFFF; }
@@ -104,7 +104,9 @@ class RedvisionStore(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Redvision Store")
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Window)
         self.resize(1060, 680)
+        self._drag_pos = None
 
         cw = QWidget()
         cw.setObjectName("MainBg")
@@ -116,7 +118,7 @@ class RedvisionStore(QMainWindow):
         # Левая панель навигации в стиле Microsoft Store (Navigation Rail)
         rail = QFrame()
         rail.setObjectName("NavRail")
-        rail.setFixedWidth(84)
+        rail.setFixedWidth(92)
         rl = QVBoxLayout(rail)
         rl.setContentsMargins(8, 16, 8, 16)
         rl.setSpacing(8)
@@ -133,7 +135,7 @@ class RedvisionStore(QMainWindow):
             btn.setIcon(QIcon.fromTheme(icon_name))
             btn.setIconSize(QSize(22, 22))
             btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-            btn.setFixedSize(68, 62)
+            btn.setFixedSize(78, 62)
             btn.setObjectName("RailBtn")
             btn.clicked.connect(lambda _, i=idx: self.switch_tab(i))
             rl.addWidget(btn)
@@ -144,8 +146,37 @@ class RedvisionStore(QMainWindow):
         # Правая рабочая область
         main_area = QWidget()
         ml = QVBoxLayout(main_area)
-        ml.setContentsMargins(24, 16, 24, 16)
-        ml.setSpacing(14)
+        ml.setContentsMargins(24, 8, 16, 16)
+        ml.setSpacing(12)
+
+        # Кастомный тайтлбар в стиле Windows 11 / Redvision OS
+        titlebar = QHBoxLayout()
+        titlebar.setContentsMargins(0, 0, 0, 4)
+        titlebar.setSpacing(4)
+        app_ico = QLabel()
+        app_ico.setPixmap(QIcon.fromTheme("redvision-logo", QIcon.fromTheme("system-software-install")).pixmap(18, 18))
+        titlebar.addWidget(app_ico)
+        tb_lbl = QLabel("  Redvision Store")
+        tb_lbl.setStyleSheet("color: #CCCCCC; font-size: 12px; font-weight: bold;")
+        titlebar.addWidget(tb_lbl)
+        titlebar.addStretch()
+
+        for kind, is_close, fn in [
+            ("min", False, self.showMinimized),
+            ("max", False, lambda: self.showNormal() if self.isMaximized() else self.showMaximized()),
+            ("close", True, self.close)
+        ]:
+            b = QPushButton()
+            b.setIcon(self.make_tb_icon(kind))
+            b.setIconSize(QSize(14, 14))
+            b.setFixedSize(38, 28)
+            hover_bg = "#E81123" if is_close else "#2B2B2B"
+            b.setStyleSheet(f"QPushButton {{ background: transparent; border: none; border-radius: 6px; }} QPushButton:hover {{ background-color: {hover_bg}; }}")
+            b.clicked.connect(fn)
+            if kind == "max":
+                self.btn_max = b
+            titlebar.addWidget(b)
+        ml.addLayout(titlebar)
 
         # Верхняя панель поиска (Search Header)
         top_bar = QHBoxLayout()
@@ -163,7 +194,7 @@ class RedvisionStore(QMainWindow):
         self.combo_src = QComboBox()
         self.combo_src.addItems(["Все", "Pacman", "AUR", "Flatpak"])
         self.combo_src.currentTextChanged.connect(self.on_source_changed)
-        self.combo_src.setStyleSheet("background-color: #222222; border: 1px solid #353535; border-radius: 6px; padding: 6px 10px; color: #FFF;")
+        self.combo_src.setStyleSheet("QComboBox { background-color: #222222; border: 1px solid #353535; border-radius: 6px; padding: 6px 12px; color: #FFF; } QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: top right; width: 24px; border: none; } QComboBox::down-arrow { image: url(/usr/share/icons/breeze-dark/actions/16/arrow-down.svg); width: 12px; height: 12px; }")
         top_bar.addWidget(self.combo_src)
 
         btn_find = QPushButton("Найти")
@@ -517,6 +548,30 @@ class RedvisionStore(QMainWindow):
 
             grid.addWidget(card, idx // 3, idx % 3)
 
+    def make_tb_icon(self, kind):
+        pm = QPixmap(16, 16)
+        pm.fill(Qt.GlobalColor.transparent)
+        pt = QPainter(pm)
+        pt.setRenderHint(QPainter.RenderHint.Antialiasing)
+        pen = QPen(QColor("#CCCCCC"))
+        pen.setWidthF(1.3)
+        pt.setPen(pen)
+        if kind == "min":
+            pt.drawLine(3, 8, 13, 8)
+        elif kind == "max":
+            pt.drawRect(3, 3, 10, 10)
+        elif kind == "restore":
+            pt.drawRect(3, 5, 8, 8)
+            pt.drawLine(5, 5, 5, 3)
+            pt.drawLine(5, 3, 13, 3)
+            pt.drawLine(13, 3, 13, 11)
+            pt.drawLine(13, 11, 11, 11)
+        elif kind == "close":
+            pt.drawLine(3, 3, 13, 13)
+            pt.drawLine(13, 3, 3, 13)
+        pt.end()
+        return QIcon(pm)
+
     def switch_tab(self, idx):
         self.stack.setCurrentIndex(idx)
         for i, btn in enumerate(self.rail_btns):
@@ -595,6 +650,26 @@ class RedvisionStore(QMainWindow):
 
     def run_cmd(self, cmd):
         subprocess.Popen(["konsole", "-e", "bash", "-c", f"{cmd}; echo; kbuildsycoca6 --noincremental 2>/dev/null || true; read -p 'Готово! Нажмите Enter для закрытия...'"])
+
+    def changeEvent(self, e):
+        super().changeEvent(e)
+        if hasattr(self, "btn_max"):
+            self.btn_max.setIcon(self.make_tb_icon("restore" if self.isMaximized() else "max"))
+
+    def mouseDoubleClickEvent(self, e):
+        if e.button() == Qt.MouseButton.LeftButton and e.position().y() <= 44:
+            self.showNormal() if self.isMaximized() else self.showMaximized()
+
+    def mousePressEvent(self, e):
+        if e.button() == Qt.MouseButton.LeftButton and e.position().y() <= 44:
+            self._drag_pos = e.globalPosition().toPoint() - self.frameGeometry().topLeft()
+
+    def mouseMoveEvent(self, e):
+        if self._drag_pos is not None and (e.buttons() & Qt.MouseButton.LeftButton):
+            self.move(e.globalPosition().toPoint() - self._drag_pos)
+
+    def mouseReleaseEvent(self, e):
+        self._drag_pos = None
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
