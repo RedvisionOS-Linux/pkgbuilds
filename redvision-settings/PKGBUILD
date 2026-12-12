@@ -1,6 +1,6 @@
 pkgname=redvision-settings
 pkgver=1.4
-pkgrel=11
+pkgrel=12
 pkgdesc="Default KDE Plasma panel layout, themes and terminal config for Redvision OS"
 arch=('any')
 url="https://github.com/RedvisionOS-Linux"
