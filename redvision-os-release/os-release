@@ -4,4 +4,4 @@ ID=redvision
 ID_LIKE=arch
 BUILD_ID=rolling
 ANSI_COLOR="38;2;255;44;44"
-HOME_URL="https://github.com"
+HOME_URL="https://github.com/RedvisionOS-Linux"
