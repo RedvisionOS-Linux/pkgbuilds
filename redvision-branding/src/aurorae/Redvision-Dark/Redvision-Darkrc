@@ -1,9 +1,9 @@
 [General]
 TitleAlignment=Left
 TitleVerticalAlignment=Center
-TitleHeight=34
-ButtonWidth=42
-ButtonHeight=30
+TitleHeight=36
+ButtonWidth=46
+ButtonHeight=32
 ButtonSpacing=0
 ButtonMarginTop=2
 PaddingLeft=6

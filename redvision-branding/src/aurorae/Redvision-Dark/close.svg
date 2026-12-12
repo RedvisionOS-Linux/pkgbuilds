@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="180" height="40" viewBox="0 0 180 40">
-  <g id="active-center" transform="translate(0,0)"><rect width="42" height="30" rx="6" fill="transparent"/><path d="M16,10 L26,20 M26,10 L16,20" stroke="#E0E0E0" stroke-width="1.4" stroke-linecap="round"/></g>
-  <g id="inactive-center" transform="translate(45,0)"><rect width="42" height="30" rx="6" fill="transparent"/><path d="M16,10 L26,20 M26,10 L16,20" stroke="#707070" stroke-width="1.4" stroke-linecap="round"/></g>
-  <g id="hover-center" transform="translate(90,0)"><rect width="42" height="30" rx="6" fill="#E81123"/><path d="M16,10 L26,20 M26,10 L16,20" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/></g>
-  <g id="pressed-center" transform="translate(135,0)"><rect width="42" height="30" rx="6" fill="#E81123"/><path d="M16,10 L26,20 M26,10 L16,20" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/></g>
-  <g id="deactivated-center" transform="translate(45,0)"><rect width="42" height="30" rx="6" fill="transparent"/><path d="M16,10 L26,20 M26,10 L16,20" stroke="#707070" stroke-width="1.4" stroke-linecap="round"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="32" viewBox="0 0 184 32">
+  <g id="active-center" transform="translate(0,0)"><rect width="46" height="32" rx="6" fill="transparent"/><path d="M16,9 L30,23 M30,9 L16,23" stroke="#E6E6E6" stroke-width="1.6" stroke-linecap="round"/></g>
+  <g id="inactive-center" transform="translate(46,0)"><rect width="46" height="32" rx="6" fill="transparent"/><path d="M16,9 L30,23 M30,9 L16,23" stroke="#757575" stroke-width="1.6" stroke-linecap="round"/></g>
+  <g id="hover-center" transform="translate(92,0)"><rect width="46" height="32" rx="6" fill="#E81123"/><path d="M16,9 L30,23 M30,9 L16,23" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/></g>
+  <g id="pressed-center" transform="translate(138,0)"><rect width="46" height="32" rx="6" fill="#E81123"/><path d="M16,9 L30,23 M30,9 L16,23" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/></g>
+  <g id="deactivated-center" transform="translate(46,0)"><rect width="46" height="32" rx="6" fill="transparent"/><path d="M16,9 L30,23 M30,9 L16,23" stroke="#757575" stroke-width="1.6" stroke-linecap="round"/></g>
 </svg>
