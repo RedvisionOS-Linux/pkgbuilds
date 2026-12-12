@@ -1,37 +1,35 @@
 import os
-from PIL import Image, ImageDraw
+import sys
+import zlib
+import struct
 
-out_dir = os.sys.argv[1]
+out_dir = sys.argv[1]
 os.makedirs(out_dir, exist_ok=True)
 
-# 1. Фон 1920x1080 в фирменных цветах Redvision OS (#121212 с мягким красным свечением сверху)
+def save_png(path, w, h, rows, rgba=False):
+    raw = bytearray()
+    for r in rows:
+        raw.append(0)
+        raw.extend(r)
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, 6 if rgba else 2, 0, 0, 0)
+    with open(path, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 6)) + chunk(b"IEND", b""))
+
 W, H = 1920, 1080
-bg = Image.new("RGB", (W, H), (18, 18, 18))
-draw = ImageDraw.Draw(bg)
-
+rows = []
 for y in range(H):
-    ratio = max(0.0, 1.0 - (y / (H * 0.45)))
-    r = int(18 + 26 * ratio)
-    g = int(18 + 4 * ratio)
-    b = int(18 + 4 * ratio)
-    draw.line([(0, y), (W, y)], fill=(r, g, b))
+    if y < 4:
+        rows.append(bytes([255, 44, 44]) * W)
+    else:
+        ratio = max(0.0, 1.0 - (y / (H * 0.45)))
+        rows.append(bytes([int(18 + 26 * ratio), int(18 + 4 * ratio), int(18 + 4 * ratio)]) * W)
+save_png(os.path.join(out_dir, "background.png"), W, H, rows, rgba=False)
 
-# Тонкая акцентная полоска сверху
-draw.rectangle([0, 0, W, 4], fill=(255, 44, 44))
-bg.save(os.path.join(out_dir, "background.png"), "PNG")
-
-# 2. Элементы рамки выделения пункта меню (select_c.png, select_w.png, select_e.png)
 sel_h = 38
-sel_c = Image.new("RGBA", (16, sel_h), (255, 44, 44, 48))
-d_c = ImageDraw.Draw(sel_c)
-d_c.line([(0, 0), (15, 0)], fill=(255, 44, 44, 160), width=1)
-d_c.line([(0, sel_h - 1), (15, sel_h - 1)], fill=(255, 44, 44, 160), width=1)
-sel_c.save(os.path.join(out_dir, "select_c.png"), "PNG")
-
-sel_w = Image.new("RGBA", (6, sel_h), (255, 44, 44, 255))
-sel_w.save(os.path.join(out_dir, "select_w.png"), "PNG")
-
-sel_e = Image.new("RGBA", (6, sel_h), (255, 44, 44, 48))
-d_e = ImageDraw.Draw(sel_e)
-d_e.line([(5, 0), (5, sel_h - 1)], fill=(255, 44, 44, 160), width=1)
-sel_e.save(os.path.join(out_dir, "select_e.png"), "PNG")
+c_rows = [bytes([255, 44, 44, 160]) * 16 if y in (0, sel_h - 1) else bytes([255, 44, 44, 48]) * 16 for y in range(sel_h)]
+save_png(os.path.join(out_dir, "select_c.png"), 16, sel_h, c_rows, rgba=True)
+save_png(os.path.join(out_dir, "select_w.png"), 6, sel_h, [bytes([255, 44, 44, 255]) * 6] * sel_h, rgba=True)
+e_rows = [bytes([255, 44, 44, 48]) * 5 + bytes([255, 44, 44, 160]) for _ in range(sel_h)]
+save_png(os.path.join(out_dir, "select_e.png"), 6, sel_h, e_rows, rgba=True)
