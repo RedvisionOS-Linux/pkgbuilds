@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Redvision Downloader
+GenericName=OS Downloader & USB Writer
+Comment=Скачивание образов ОС, объединение частей и запись на USB-флешку
+Exec=/usr/bin/redvision-downloader
+Icon=redvision-logo
+Terminal=false
+Type=Application
+Categories=System;Utility;
+Keywords=iso;usb;rufus;flash;image;downloader;

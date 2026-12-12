@@ -3,7 +3,7 @@
         "Authors": [{ "Name": "Custom" }],
         "Category": "Application Launchers",
         "Description": "Windows 11 style red start menu with ArcMenu layout presets",
-        "Icon": "/home/dyagyatis/redvision.svg",
+        "Icon": "redvision-logo",
         "Id": "org.custom.win11start",
         "Name": "Win11 Red Start",
         "Version": "4.0"

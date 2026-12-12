@@ -6,7 +6,7 @@
   <kcfgfile name=""/>
   <group name="General">
     <entry name="buttonIcon" type="String">
-      <default>/home/dyagyatis/redvision.svg</default>
+      <default>redvision-logo</default>
     </entry>
     <entry name="layoutPreset" type="Int">
       <default>0</default>
