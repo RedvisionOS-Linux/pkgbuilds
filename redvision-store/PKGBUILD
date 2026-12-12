@@ -1,0 +1,14 @@
+pkgname=redvision-store
+pkgver=1.0
+pkgrel=1
+pkgdesc="Modern Microsoft Store-style package manager for Redvision OS (Pacman, AUR, Flatpak)"
+arch=('any')
+license=('GPL3')
+depends=('python' 'python-pyqt6' 'konsole')
+source=('redvision-store.py' 'redvision-store.desktop')
+sha256sums=('SKIP' 'SKIP')
+
+package() {
+    install -Dm755 "$srcdir/redvision-store.py" "$pkgdir/usr/bin/redvision-store"
+    install -Dm644 "$srcdir/redvision-store.desktop" "$pkgdir/usr/share/applications/redvision-store.desktop"
+}

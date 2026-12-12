@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Redvision Store
+Comment=Магазин приложений Redvision OS (Pacman, AUR, Flatpak)
+Exec=redvision-store
+Icon=system-software-install
+Terminal=false
+Type=Application
+Categories=System;PackageManager;
