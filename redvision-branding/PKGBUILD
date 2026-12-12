@@ -1,6 +1,6 @@
 pkgname=redvision-branding
 pkgver=2.2
-pkgrel=23
+pkgrel=24
 pkgdesc="System branding, RedWay & RedNya wallpapers, os-release and KDE logo for Redvision OS"
 arch=('any')
 license=('GPL3')
@@ -8,14 +8,16 @@ source=('redvision-logo.svg' 'os-release' 'kcm-about-distrorc' 'redvision-brandi
 sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 package() {
+    install -Dm644 "$startdir/src/redvision-logo.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/redvision-logo.svg"
+    install -Dm644 "$startdir/src/redvision.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/redvision.svg"
+    install -Dm644 "$startdir/src/redvision-logo.svg" "$pkgdir/usr/share/pixmaps/redvision-logo.svg"
+    install -Dm644 "$startdir/src/redvision.svg" "$pkgdir/usr/share/pixmaps/redvision.svg"
     mkdir -p "$pkgdir/usr/share/plasma/look-and-feel"
     cp -r "$startdir/src/look-and-feel/org.redvision.dark" "$pkgdir/usr/share/plasma/look-and-feel/"
     cp -r "$startdir/src/look-and-feel/org.redvision.light" "$pkgdir/usr/share/plasma/look-and-feel/"
     install -Dm644 "$startdir/src/color-schemes/RedvisionDark.colors" "$pkgdir/usr/share/color-schemes/RedvisionDark.colors"
     install -d "$pkgdir/usr/share/aurorae/themes/Redvision-Dark"
     cp -r "$startdir/src/aurorae/Redvision-Dark/"* "$pkgdir/usr/share/aurorae/themes/Redvision-Dark/"
-    install -Dm644 "$srcdir/redvision-logo.svg" "$pkgdir/usr/share/pixmaps/redvision-logo.svg"
-    install -Dm644 "$srcdir/redvision-logo.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/redvision-logo.svg"
     install -Dm644 "$srcdir/os-release" "$pkgdir/usr/share/redvision-branding/os-release"
     install -Dm644 "$srcdir/os-release" "$pkgdir/usr/lib/os-release"
     install -Dm644 "$srcdir/kcm-about-distrorc" "$pkgdir/etc/xdg/kcm-about-distrorc"
