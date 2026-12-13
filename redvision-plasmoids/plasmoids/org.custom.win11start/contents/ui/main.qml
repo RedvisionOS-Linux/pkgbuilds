@@ -275,11 +275,12 @@ PlasmoidItem {
 
     onExpandedChanged: {
         hoverHint = ""
-        if (expanded) {
+        if (root.expanded) {
             searchQuery = ""
             showAllApps = false
-            searchField.forceActiveFocus()
             root.reloadApps()
+        } else {
+            root.openFolderIndex = -1
         }
     }
 
