@@ -1,6 +1,10 @@
 {
     "KPlugin": {
-        "Authors": [{ "Name": "Custom" }],
+        "Authors": [
+            {
+                "Name": "Custom"
+            }
+        ],
         "Category": "Application Launchers",
         "Description": "Windows 11 style red start menu with ArcMenu layout presets",
         "Icon": "redvision-logo",
@@ -8,5 +12,6 @@
         "Name": "Win11 Red Start",
         "Version": "4.0"
     },
-    "X-Plasma-API-Minimum-Version": "6.0"
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPackageStructure": "Plasma/Applet"
 }
