@@ -869,10 +869,350 @@ PlasmoidItem {
                                     }
 
                                     onCanceled: {
+                                        root.folderDragFrom = -1
+                                        root.folderDragHover = -1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                }
 
-root.folderDragFrom = -1
-root.folderDragHover = -1
+                // ПРЕСЕТ 2: Компактный (Категории)
+                RowLayout {
+                    anchors.fill: parent
+                    visible: root.currentPreset === 2
+                    spacing: 10
+
+                    ListView {
+                        Layout.preferredWidth: 155
+                        Layout.fillHeight: true
+                        clip: true
+                        spacing: 3
+                        model: root.categoriesList
+
+                        delegate: Rectangle {
+                            width: ListView.view.width
+                            height: 34
+                            radius: 6
+                            color: root.selectedCategory === modelData
+                                   ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.25)
+                                   : (catMouse.containsMouse
+                                      ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.08)
+                                      : "transparent")
+
+                            PlasmaComponents.Label {
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left
+                                anchors.leftMargin: 10
+                                text: modelData
+                                font.pixelSize: 12
+                                font.bold: root.selectedCategory === modelData
+                            }
+
+                            MouseArea {
+                                id: catMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onClicked: root.selectedCategory = modelData
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        width: 1
+                        Layout.fillHeight: true
+                        color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.1)
+                    }
+
+                    ListView {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        spacing: 2
+                        model: root.filteredApps
+
+                        delegate: Rectangle {
+                            width: ListView.view.width
+                            height: 36
+                            radius: 6
+                            color: catAppMouse.containsMouse
+                                   ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.08)
+                                   : "transparent"
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 8
+                                anchors.rightMargin: 8
+                                spacing: 8
+
+                                Kirigami.Icon {
+                                    width: 20
+                                    height: 20
+                                    source: modelData.icon
+                                }
+                                PlasmaComponents.Label {
+                                    Layout.fillWidth: true
+                                    text: modelData.name
+                                    font.pixelSize: 12
+                                    elide: Text.ElideRight
+                                }
+                            }
+
+                            MouseArea {
+                                id: catAppMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onClicked: mouse => {
+                                    if (mouse.button === Qt.RightButton) root.togglePin(modelData.id)
+                                    else root.launchApp(modelData)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 22
+                radius: 5
+                visible: root.hoverHint !== ""
+                color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.14)
+
+                PlasmaComponents.Label {
+                    anchors.centerIn: parent
+                    text: root.hoverHint
+                    font.pixelSize: 11
+                    elide: Text.ElideRight
+                }
+            }
+
+            Rectangle {
+                visible: root.currentPreset !== 3
+                Layout.fillWidth: true
+                height: 46
+                radius: 8
+                color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.05)
+                border.width: 1
+                border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.08)
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 8
+                    spacing: 4
+
+                    Rectangle {
+                        width: 28
+                        height: 28
+                        radius: 14
+                        clip: true
+                        color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.25)
+
+                        Image {
+                            id: userAvatarImg
+                            anchors.fill: parent
+                            source: "file://" + StandardPaths.writableLocation(StandardPaths.HomeLocation).toString().replace("file://", "") + "/.face.icon"
+                            fillMode: Image.PreserveAspectCrop
+                            visible: status === Image.Ready
+                        }
+
+                        Kirigami.Icon {
+                            anchors.centerIn: parent
+                            width: 16
+                            height: 16
+                            source: "user-identity"
+                            visible: userAvatarImg.status !== Image.Ready
+                        }
+                    }
+
+                    PlasmaComponents.Label {
+                        text: root.currentUserName
+                        font.pixelSize: 12
+                        font.bold: true
+                        leftPadding: 4
+                    }
+
+                    Item { Layout.fillWidth: true }
+
+                    QQC2.ToolButton {
+                        icon.name: "user-home"
+                        hoverEnabled: true
+                        onHoveredChanged: root.hoverHint = hovered ? "Домашняя папка" : ""
+                        onClicked: {
+                            runner.exec("xdg-open \"$HOME\" >/dev/null 2>&1 &")
+                            root.expanded = false
+                        }
+                    }
+
+                    QQC2.ToolButton {
+                        icon.name: "folder-downloads"
+                        hoverEnabled: true
+                        onHoveredChanged: root.hoverHint = hovered ? "Загрузки" : ""
+                        onClicked: {
+                            runner.exec("xdg-open \"$HOME/Downloads\" >/dev/null 2>&1 &")
+                            root.expanded = false
+                        }
+                    }
+
+                    QQC2.ToolButton {
+                        icon.name: "folder-documents"
+                        hoverEnabled: true
+                        onHoveredChanged: root.hoverHint = hovered ? "Документы" : ""
+                        onClicked: {
+                            runner.exec("xdg-open \"$HOME/Documents\" >/dev/null 2>&1 &")
+                            root.expanded = false
+                        }
+                    }
+
+                    QQC2.ToolButton {
+                        icon.name: "configure"
+                        hoverEnabled: true
+                        onHoveredChanged: root.hoverHint = hovered ? "Параметры системы" : ""
+                        onClicked: {
+                            runner.exec("systemsettings >/dev/null 2>&1 &")
+                            root.expanded = false
+                        }
+                    }
+
+                    Rectangle {
+                        width: 1
+                        height: 20
+                        color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.15)
+                    }
+
+                    QQC2.ToolButton {
+                        icon.name: "system-lock-screen"
+                        hoverEnabled: true
+                        onHoveredChanged: root.hoverHint = hovered ? "Блокировка экрана" : ""
+                        onClicked: {
+                            runner.exec("loginctl lock-session >/dev/null 2>&1 &")
+                            root.expanded = false
+                        }
+                    }
+
+                    QQC2.ToolButton {
+                        icon.name: "system-reboot"
+                        hoverEnabled: true
+                        onHoveredChanged: root.hoverHint = hovered ? "Перезагрузка" : ""
+                        onClicked: runner.exec("systemctl reboot")
+                    }
+
+                    QQC2.ToolButton {
+                        icon.name: "system-shutdown"
+                        hoverEnabled: true
+                        onHoveredChanged: root.hoverHint = hovered ? "Завершение работы" : ""
+                        onClicked: runner.exec("systemctl poweroff")
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            id: folderBackdrop
+        anchors.fill: parent
+        z: 2000
+        visible: root.openFolderIndex >= 0 && root.openFolderIndex < root.pinnedApps.length && root.pinnedApps[root.openFolderIndex].isFolder
+        color: Qt.rgba(0, 0, 0, 0.55)
+        radius: 12
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.openFolderIndex = -1
+        }
+
+        Rectangle {
+            id: folderModal
+            width: Math.min(parent.width - 48, 380)
+            height: Math.min(parent.height - 64, 300)
+            anchors.centerIn: parent
+            radius: 12
+            color: Kirigami.Theme.backgroundColor
+            border.width: 1
+            border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.2)
+
+            MouseArea { anchors.fill: parent }
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 16
+                spacing: 12
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    QQC2.TextField {
+                        id: folderTitleField
+                        Layout.fillWidth: true
+                        font.pixelSize: 15
+                        font.bold: true
+                        text: folderBackdrop.visible ? root.pinnedApps[root.openFolderIndex].name : ""
+                        placeholderText: "Название папки"
+                        onAccepted: {
+                            root.renameFolder(root.openFolderIndex, text)
+                            focus = false
+                        }
+                        onEditingFinished: root.renameFolder(root.openFolderIndex, text)
+                    }
+
+                    QQC2.ToolButton {
+                        icon.name: "window-close"
+                        onClicked: root.openFolderIndex = -1
+                    }
+                }
+
+                GridView {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+clip: true
+cellWidth: Math.floor(width / 3)
+cellHeight: 82
+model: folderBackdrop.visible ? root.pinnedApps[root.openFolderIndex].children : new Array()
+delegate: Item {
+width: GridView.view.cellWidth - 4
+height: GridView.view.cellHeight - 4
+Rectangle {
+anchors.fill: parent
+radius: 8
+color: fItemMouse.containsMouse
+? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.1)
+: "transparent"
 }
+ColumnLayout {
+anchors.fill: parent
+anchors.margins: 6
+spacing: 4
+Kirigami.Icon {
+Layout.alignment: Qt.AlignHCenter
+width: 32
+height: 32
+source: modelData.icon
+}
+PlasmaComponents.Label {
+Layout.fillWidth: true
+horizontalAlignment: Text.AlignHCenter
+text: modelData.name
+font.pixelSize: 11
+elide: Text.ElideRight
+}
+}
+MouseArea {
+id: fItemMouse
+anchors.fill: parent
+hoverEnabled: true
+acceptedButtons: Qt.LeftButton | Qt.RightButton
+cursorShape: Qt.PointingHandCursor
+onEntered: root.hoverHint = modelData.name + " (ЛКМ — открыть, ПКМ — вынести из папки)"
+onClicked: mouse => {
+if (mouse.button === Qt.RightButton) {
+root.removeFromFolder(root.openFolderIndex, modelData.id)
+} else {
+root.openFolderIndex = -1
+root.launchApp(modelData)
 }
 }
 }
