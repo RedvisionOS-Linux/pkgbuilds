@@ -742,66 +742,25 @@ PlasmoidItem {
                         }
                     }
 
-                    Flickable {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    clip: true
-                    interactive: root.folderDragFrom === -1
-                    contentHeight: folderGridArea.height
+                    GridView {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        cellWidth: width / 3
+                        cellHeight: 86
+                        model: root.pinnedApps
 
-                    Item {
-                        id: folderGridArea
-                        width: parent.width
-                        readonly property int cols: 3
-                        readonly property real cellW: width / cols
-                        readonly property real cellH: 82
-                        readonly property var itemsList: folderBackdrop.visible ? root.pinnedApps[root.openFolderIndex].children : new Array()
-                        height: Math.max(parent.height, Math.ceil(itemsList.length / cols) * cellH)
+                        delegate: Item {
+                            width: GridView.view.cellWidth
+                            height: GridView.view.cellHeight
 
-                        Repeater {
-                            model: folderGridArea.itemsList
-
-                            delegate: Item {
-                                id: fCard
-                                width: folderGridArea.cellW - 4
-                                height: folderGridArea.cellH - 4
-                                z: isDragging ? 999 : 1
-
-                                readonly property int realIdx: index
-                                readonly property bool isDragging: root.folderDragFrom === realIdx
-
-                                readonly property int visIdx: {
-                                    if (root.folderDragFrom === -1 || root.folderDragHover === -1 || isDragging) return realIdx
-                                    if (root.folderDragFrom < root.folderDragHover) {
-                                        if (realIdx > root.folderDragFrom && realIdx <= root.folderDragHover) return realIdx - 1
-                                    } else if (root.folderDragFrom > root.folderDragHover) {
-                                        if (realIdx >= root.folderDragHover && realIdx < root.folderDragFrom) return realIdx + 1
-                                    }
-                                    return realIdx
-                                }
-
-                                readonly property real homeX: (visIdx % folderGridArea.cols) * folderGridArea.cellW + 2
-                                readonly property real homeY: Math.floor(visIdx / folderGridArea.cols) * folderGridArea.cellH + 2
-                                property real dragX: homeX
-                                property real dragY: homeY
-
-                                x: isDragging ? dragX : homeX
-                                y: isDragging ? dragY : homeY
-
-                                Behavior on x { enabled: !fCard.isDragging; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-                                Behavior on y { enabled: !fCard.isDragging; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: 8
-                                    color: fCard.isDragging
-                                           ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.25)
-                                           : (fItemMouse.containsMouse
-                                              ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.1)
-                                              : "transparent")
-                                    border.width: fCard.isDragging ? 1 : 0
-                                    border.color: Kirigami.Theme.highlightColor
-                                }
+                            Rectangle {
+                                anchors.fill: parent
+                                anchors.margins: 3
+                                radius: 6
+                                color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, tileMouse.containsMouse ? 0.34 : 0.2)
+                                border.width: 1
+                                border.color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.5)
 
                                 ColumnLayout {
                                     anchors.fill: parent
@@ -810,75 +769,32 @@ PlasmoidItem {
 
                                     Kirigami.Icon {
                                         Layout.alignment: Qt.AlignHCenter
-                                        width: 32
-                                        height: 32
+                                        width: 28
+                                        height: 28
                                         source: modelData.icon
                                     }
-
                                     PlasmaComponents.Label {
                                         Layout.fillWidth: true
                                         horizontalAlignment: Text.AlignHCenter
                                         text: modelData.name
-                                        font.pixelSize: 11
+                                        font.pixelSize: 10
                                         elide: Text.ElideRight
                                     }
                                 }
 
                                 MouseArea {
-                                    id: fItemMouse
+                                    id: tileMouse
                                     anchors.fill: parent
-                                    preventStealing: true
                                     hoverEnabled: true
                                     acceptedButtons: Qt.LeftButton | Qt.RightButton
-                                    cursorShape: fCard.isDragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
-                                    property real px: 0
-                                    property real py: 0
-
-                                    onEntered: root.hoverHint = modelData.name + " (ЛКМ — открыть, тянуть — переместить, ПКМ — вынести из папки)"
-                                    onPressed: mouse => { px = mouse.x; py = mouse.y }
-
-                                    onPositionChanged: mouse => {
-                                        if (!(pressedButtons & Qt.LeftButton)) return
-                                        if (root.folderDragFrom === -1 && (Math.abs(mouse.x - px) > 4 || Math.abs(mouse.y - py) > 4)) {
-                                            fCard.dragX = fCard.homeX
-                                            fCard.dragY = fCard.homeY
-                                            root.folderDragFrom = fCard.realIdx
-                                            root.folderDragHover = fCard.realIdx
-                                        }
-                                        if (!fCard.isDragging) return
-                                        const p = fCard.mapToItem(folderGridArea, mouse.x, mouse.y)
-                                        fCard.dragX = Math.max(0, Math.min(folderGridArea.width - fCard.width, p.x - px))
-                                        fCard.dragY = Math.max(0, Math.min(folderGridArea.height - fCard.height, p.y - py))
-                                        const col = Math.max(0, Math.min(folderGridArea.cols - 1, Math.floor(p.x / folderGridArea.cellW)))
-                                        const row = Math.max(0, Math.floor(p.y / folderGridArea.cellH))
-                                        const idx = Math.max(0, Math.min(folderGridArea.itemsList.length - 1, row * folderGridArea.cols + col))
-                                        if (idx !== root.folderDragHover) root.folderDragHover = idx
-                                    }
-
-                                    onReleased: mouse => {
-                                        if (fCard.isDragging) {
-                                            const f = root.folderDragFrom
-                                            const t = root.folderDragHover
-                                            root.folderDragFrom = -1
-                                            root.folderDragHover = -1
-                                            if (f !== t) root.moveInFolder(root.openFolderIndex, f, t)
-                                        } else if (mouse.button === Qt.RightButton) {
-                                            root.removeFromFolder(root.openFolderIndex, modelData.id)
-                                        } else if (mouse.button === Qt.LeftButton) {
-                                            root.openFolderIndex = -1
-                                            root.launchApp(modelData)
-                                        }
-                                    }
-
-                                    onCanceled: {
-                                        root.folderDragFrom = -1
-                                        root.folderDragHover = -1
+                                    onClicked: mouse => {
+                                        if (mouse.button === Qt.RightButton) root.togglePin(modelData.id)
+                                        else root.launchApp(modelData)
                                     }
                                 }
                             }
                         }
                     }
-                }
                 }
 
                 // ПРЕСЕТ 2: Компактный (Категории)
@@ -1112,9 +1028,10 @@ PlasmoidItem {
                 }
             }
         }
+    }
 
-        Rectangle {
-            id: folderBackdrop
+    Rectangle {
+        id: folderBackdrop
         anchors.fill: parent
         z: 2000
         visible: root.openFolderIndex >= 0 && root.openFolderIndex < root.pinnedApps.length && root.pinnedApps[root.openFolderIndex].isFolder
@@ -1167,60 +1084,143 @@ PlasmoidItem {
                     }
                 }
 
-                GridView {
+                Flickable {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-clip: true
-cellWidth: Math.floor(width / 3)
-cellHeight: 82
-model: folderBackdrop.visible ? root.pinnedApps[root.openFolderIndex].children : new Array()
-delegate: Item {
-width: GridView.view.cellWidth - 4
-height: GridView.view.cellHeight - 4
-Rectangle {
-anchors.fill: parent
-radius: 8
-color: fItemMouse.containsMouse
-? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.1)
-: "transparent"
-}
-ColumnLayout {
-anchors.fill: parent
-anchors.margins: 6
-spacing: 4
-Kirigami.Icon {
-Layout.alignment: Qt.AlignHCenter
-width: 32
-height: 32
-source: modelData.icon
-}
-PlasmaComponents.Label {
-Layout.fillWidth: true
-horizontalAlignment: Text.AlignHCenter
-text: modelData.name
-font.pixelSize: 11
-elide: Text.ElideRight
-}
-}
-MouseArea {
-id: fItemMouse
-anchors.fill: parent
-hoverEnabled: true
-acceptedButtons: Qt.LeftButton | Qt.RightButton
-cursorShape: Qt.PointingHandCursor
-onEntered: root.hoverHint = modelData.name + " (ЛКМ — открыть, ПКМ — вынести из папки)"
-onClicked: mouse => {
-if (mouse.button === Qt.RightButton) {
-root.removeFromFolder(root.openFolderIndex, modelData.id)
-} else {
-root.openFolderIndex = -1
-root.launchApp(modelData)
-}
-}
-}
-}
-}
-}
+                    clip: true
+                    interactive: root.folderDragFrom === -1
+                    contentHeight: folderGridArea.height
+
+                    Item {
+                        id: folderGridArea
+                        width: parent.width
+                        readonly property int cols: 3
+                        readonly property real cellW: width / cols
+                        readonly property real cellH: 82
+                        readonly property var itemsList: folderBackdrop.visible ? root.pinnedApps[root.openFolderIndex].children : new Array()
+                        height: Math.max(parent.height, Math.ceil(itemsList.length / cols) * cellH)
+
+                        Repeater {
+                            model: folderGridArea.itemsList
+
+                            delegate: Item {
+                                id: fCard
+                                width: folderGridArea.cellW - 4
+                                height: folderGridArea.cellH - 4
+                                z: isDragging ? 999 : 1
+
+                                readonly property int realIdx: index
+                                readonly property bool isDragging: root.folderDragFrom === realIdx
+
+                                readonly property int visIdx: {
+                                    if (root.folderDragFrom === -1 || root.folderDragHover === -1 || isDragging) return realIdx
+                                    if (root.folderDragFrom < root.folderDragHover) {
+                                        if (realIdx > root.folderDragFrom && realIdx <= root.folderDragHover) return realIdx - 1
+                                    } else if (root.folderDragFrom > root.folderDragHover) {
+                                        if (realIdx >= root.folderDragHover && realIdx < root.folderDragFrom) return realIdx + 1
+                                    }
+                                    return realIdx
+                                }
+
+                                readonly property real homeX: (visIdx % folderGridArea.cols) * folderGridArea.cellW + 2
+                                readonly property real homeY: Math.floor(visIdx / folderGridArea.cols) * folderGridArea.cellH + 2
+                                property real dragX: homeX
+                                property real dragY: homeY
+
+                                x: isDragging ? dragX : homeX
+                                y: isDragging ? dragY : homeY
+
+                                Behavior on x { enabled: !fCard.isDragging; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                                Behavior on y { enabled: !fCard.isDragging; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+
+                                Rectangle {
+                                    anchors.fill: parent
+                                    radius: 8
+                                    color: fCard.isDragging
+                                           ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.25)
+                                           : (fItemMouse.containsMouse
+                                              ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.1)
+                                              : "transparent")
+                                    border.width: fCard.isDragging ? 1 : 0
+                                    border.color: Kirigami.Theme.highlightColor
+                                }
+
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 6
+                                    spacing: 4
+
+                                    Kirigami.Icon {
+                                        Layout.alignment: Qt.AlignHCenter
+                                        width: 32
+                                        height: 32
+                                        source: modelData.icon
+                                    }
+
+                                    PlasmaComponents.Label {
+                                        Layout.fillWidth: true
+                                        horizontalAlignment: Text.AlignHCenter
+                                        text: modelData.name
+                                        font.pixelSize: 11
+                                        elide: Text.ElideRight
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: fItemMouse
+                                    anchors.fill: parent
+                                    preventStealing: true
+                                    hoverEnabled: true
+                                    acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                    cursorShape: fCard.isDragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+                                    property real px: 0
+                                    property real py: 0
+
+                                    onEntered: root.hoverHint = modelData.name + " (ЛКМ — открыть, тянуть — переместить, ПКМ — вынести из папки)"
+                                    onPressed: mouse => { px = mouse.x; py = mouse.y }
+
+                                    onPositionChanged: mouse => {
+                                        if (!(pressedButtons & Qt.LeftButton)) return
+                                        if (root.folderDragFrom === -1 && (Math.abs(mouse.x - px) > 4 || Math.abs(mouse.y - py) > 4)) {
+                                            fCard.dragX = fCard.homeX
+                                            fCard.dragY = fCard.homeY
+                                            root.folderDragFrom = fCard.realIdx
+                                            root.folderDragHover = fCard.realIdx
+                                        }
+                                        if (!fCard.isDragging) return
+                                        const p = fCard.mapToItem(folderGridArea, mouse.x, mouse.y)
+                                        fCard.dragX = Math.max(0, Math.min(folderGridArea.width - fCard.width, p.x - px))
+                                        fCard.dragY = Math.max(0, Math.min(folderGridArea.height - fCard.height, p.y - py))
+                                        const col = Math.max(0, Math.min(folderGridArea.cols - 1, Math.floor(p.x / folderGridArea.cellW)))
+                                        const row = Math.max(0, Math.floor(p.y / folderGridArea.cellH))
+                                        const idx = Math.max(0, Math.min(folderGridArea.itemsList.length - 1, row * folderGridArea.cols + col))
+                                        if (idx !== root.folderDragHover) root.folderDragHover = idx
+                                    }
+
+                                    onReleased: mouse => {
+                                        if (fCard.isDragging) {
+                                            const f = root.folderDragFrom
+                                            const t = root.folderDragHover
+                                            root.folderDragFrom = -1
+                                            root.folderDragHover = -1
+                                            if (f !== t) root.moveInFolder(root.openFolderIndex, f, t)
+                                        } else if (mouse.button === Qt.RightButton) {
+                                            root.removeFromFolder(root.openFolderIndex, modelData.id)
+                                        } else if (mouse.button === Qt.LeftButton) {
+                                            root.openFolderIndex = -1
+                                            root.launchApp(modelData)
+                                        }
+                                    }
+
+                                    onCanceled: {
+                                        root.folderDragFrom = -1
+                                        root.folderDragHover = -1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
 }
 }
 }
