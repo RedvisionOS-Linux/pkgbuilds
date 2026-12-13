@@ -827,7 +827,7 @@ PlasmoidItem {
                                 MouseArea {
                                     id: fItemMouse
                                     anchors.fill: parent
-                                    preventStealing: root.folderDragFrom !== -1
+                                    preventStealing: true
                                     hoverEnabled: true
                                     acceptedButtons: Qt.LeftButton | Qt.RightButton
                                     cursorShape: fCard.isDragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
@@ -839,7 +839,9 @@ PlasmoidItem {
 
                                     onPositionChanged: mouse => {
                                         if (!(pressedButtons & Qt.LeftButton)) return
-                                        if (root.folderDragFrom === -1 && (Math.abs(mouse.x - px) > 6 || Math.abs(mouse.y - py) > 6)) {
+                                        if (root.folderDragFrom === -1 && (Math.abs(mouse.x - px) > 4 || Math.abs(mouse.y - py) > 4)) {
+                                            fCard.dragX = fCard.homeX
+                                            fCard.dragY = fCard.homeY
                                             root.folderDragFrom = fCard.realIdx
                                             root.folderDragHover = fCard.realIdx
                                         }
