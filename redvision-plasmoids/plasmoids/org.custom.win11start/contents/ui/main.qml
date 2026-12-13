@@ -22,6 +22,8 @@ PlasmoidItem {
 
     property int dragFromIndex: -1
     property int dragHoverIndex: -1
+    property bool dragIntoFolder: false
+    property int openFolderIndex: -1
 
     readonly property string appsScriptPath: Qt.resolvedUrl("../scripts/win11-start-apps.py").toString().replace("file://", "")
     readonly property string defaultStartIcon: Qt.resolvedUrl("redvision.svg").toString()
@@ -39,18 +41,112 @@ PlasmoidItem {
         return raw.length > 0 ? raw.split(",").filter(s => s.length > 0) : []
     }
 
+    function findAppById(targetId) {
+        for (let i = 0; i < allApps.length; i++) {
+            if (allApps[i].id === targetId) return allApps[i]
+        }
+        return null
+    }
+
     readonly property var pinnedApps: {
         let res = []
         for (let j = 0; j < pinnedIds.length; j++) {
-            const target = pinnedIds[j]
-            for (let i = 0; i < allApps.length; i++) {
-                if (allApps[i].id === target) {
-                    res.push(allApps[i])
-                    break
+            const raw = pinnedIds[j]
+            if (raw.indexOf("folder:") === 0) {
+                const rest = raw.substring(7)
+                const sep = rest.indexOf(":")
+                const fName = sep !== -1 ? rest.substring(0, sep) : "Папка"
+                const idsStr = sep !== -1 ? rest.substring(sep + 1) : ""
+                const subIds = idsStr.length > 0 ? idsStr.split("|") : new Array()
+                let children = new Array()
+                for (let k = 0; k < subIds.length; k++) {
+                    const found = findAppById(subIds[k])
+                    if (found) children.push(found)
+                }
+                if (children.length > 0) {
+                    res.push({
+                        isFolder: true,
+                        id: raw,
+                        name: fName,
+                        children: children,
+                        icon: children[0].icon
+                    })
+                }
+            } else {
+                const app = findAppById(raw)
+                if (app) {
+                    res.push({
+                        isFolder: false,
+                        id: app.id,
+                        name: app.name,
+                        icon: app.icon,
+                        desktopPath: app.desktopPath,
+                        category: app.category
+                    })
                 }
             }
         }
         return res
+    }
+
+    function createOrAddFolder(fromIdx, toIdx) {
+        if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return
+        let list = pinnedIds.slice()
+        if (fromIdx >= list.length || toIdx >= list.length) return
+        const srcRaw = list[fromIdx]
+        const dstRaw = list[toIdx]
+        if (srcRaw.indexOf("folder:") === 0) {
+            movePinned(fromIdx, toIdx)
+            return
+        }
+        if (dstRaw.indexOf("folder:") === 0) {
+            const rest = dstRaw.substring(7)
+            const sep = rest.indexOf(":")
+            const fName = sep !== -1 ? rest.substring(0, sep) : "Папка"
+            const ids = (sep !== -1 ? rest.substring(sep + 1) : "").split("|").filter(x => x.length > 0)
+            if (ids.indexOf(srcRaw) === -1) ids.push(srcRaw)
+            list[toIdx] = "folder:" + fName + ":" + ids.join("|")
+            list.splice(fromIdx, 1)
+        } else {
+            list[toIdx] = "folder:Папка:" + dstRaw + "|" + srcRaw
+            list.splice(fromIdx, 1)
+        }
+        savePinned(list)
+    }
+
+    function renameFolder(folderIdx, newName) {
+        let list = pinnedIds.slice()
+        if (folderIdx < 0 || folderIdx >= list.length) return
+        const raw = list[folderIdx]
+        if (raw.indexOf("folder:") !== 0) return
+        const rest = raw.substring(7)
+        const sep = rest.indexOf(":")
+        const idsStr = sep !== -1 ? rest.substring(sep + 1) : ""
+        const cleanName = newName.trim().replace(/[:,]/g, " ") || "Папка"
+        list[folderIdx] = "folder:" + cleanName + ":" + idsStr
+        savePinned(list)
+    }
+
+    function removeFromFolder(folderIdx, appId) {
+        let list = pinnedIds.slice()
+        if (folderIdx < 0 || folderIdx >= list.length) return
+        const raw = list[folderIdx]
+        if (raw.indexOf("folder:") !== 0) return
+        const rest = raw.substring(7)
+        const sep = rest.indexOf(":")
+        const fName = sep !== -1 ? rest.substring(0, sep) : "Папка"
+        let ids = (sep !== -1 ? rest.substring(sep + 1) : "").split("|").filter(x => x.length > 0 && x !== appId)
+        if (ids.length === 0) {
+            list.splice(folderIdx, 1)
+            root.openFolderIndex = -1
+        } else if (ids.length === 1) {
+            list[folderIdx] = ids[0]
+            root.openFolderIndex = -1
+        } else {
+            list[folderIdx] = "folder:" + fName + ":" + ids.join("|")
+        }
+        if (list.indexOf(appId) === -1) list.push(appId)
+        savePinned(list)
     }
 
     readonly property var filteredApps: {
@@ -337,8 +433,10 @@ PlasmoidItem {
                                     readonly property int realIdx: index
                                     readonly property bool isDragging: root.dragFromIndex === realIdx
 
+                                    readonly property bool isFolderTarget: root.dragIntoFolder && root.dragHoverIndex === realIdx && !isDragging
+
                                     readonly property int visIdx: {
-                                        if (root.dragFromIndex === -1 || root.dragHoverIndex === -1 || isDragging) return realIdx
+                                        if (root.dragFromIndex === -1 || root.dragHoverIndex === -1 || isDragging || root.dragIntoFolder) return realIdx
                                         if (root.dragFromIndex < root.dragHoverIndex) {
                                             if (realIdx > root.dragFromIndex && realIdx <= root.dragHoverIndex) return realIdx - 1
                                         } else if (root.dragFromIndex > root.dragHoverIndex) {
@@ -368,13 +466,13 @@ PlasmoidItem {
                                     Rectangle {
                                         anchors.fill: parent
                                         radius: 8
-                                        color: pinCard.isDragging
+                                        color: (pinCard.isDragging || pinCard.isFolderTarget)
                                                ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.25)
                                                : (pinMouse.containsMouse
                                                   ? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.08)
                                                   : "transparent")
-                                        border.width: pinCard.isDragging ? 1 : 0
-                                        border.color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.75)
+                                        border.width: (pinCard.isDragging || pinCard.isFolderTarget) ? 1.5 : 0
+                                        border.color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.85)
                                     }
 
                                     ColumnLayout {
@@ -382,11 +480,41 @@ PlasmoidItem {
                                         anchors.margins: 6
                                         spacing: 4
 
-                                        Kirigami.Icon {
+                                        Item {
                                             Layout.alignment: Qt.AlignHCenter
-                                            width: 32
-                                            height: 32
-                                            source: modelData.icon
+                                            width: 36
+                                            height: 36
+
+                                            Kirigami.Icon {
+                                                anchors.centerIn: parent
+                                                width: 32
+                                                height: 32
+                                                visible: !modelData.isFolder
+                                                source: modelData.icon
+                                            }
+
+                                            Rectangle {
+                                                anchors.fill: parent
+                                                radius: 8
+                                                visible: modelData.isFolder
+                                                color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.12)
+                                                border.width: 1
+                                                border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.18)
+
+                                                Grid {
+                                                    anchors.centerIn: parent
+                                                    columns: 2
+                                                    spacing: 2
+                                                    Repeater {
+                                                        model: modelData.isFolder ? modelData.children.slice(0, 4) : new Array()
+                                                        delegate: Kirigami.Icon {
+                                                            width: 13
+                                                            height: 13
+                                                            source: modelData.icon
+                                                        }
+                                                    }
+                                                }
+                                            }
                                         }
 
                                         PlasmaComponents.Label {
@@ -409,7 +537,9 @@ PlasmoidItem {
                                         property real px: 0
                                         property real py: 0
 
-                                        onEntered: root.hoverHint = modelData.name + " (ПКМ — открепить, ЛКМ и тянуть — переместить)"
+                                        onEntered: root.hoverHint = modelData.isFolder
+                                                   ? (modelData.name + " (ЛКМ — открыть папку, ПКМ — удалить папку)")
+                                                   : (modelData.name + " (ПКМ — открепить, перетащить на иконку — создать папку)")
                                         onExited: if (root.hoverHint.indexOf(modelData.name) === 0) root.hoverHint = ""
 
                                         onPressed: mouse => {
@@ -422,6 +552,7 @@ PlasmoidItem {
                                             if (root.dragFromIndex === -1 && (Math.abs(mouse.x - px) > 6 || Math.abs(mouse.y - py) > 6)) {
                                                 root.dragFromIndex = pinCard.realIdx
                                                 root.dragHoverIndex = pinCard.realIdx
+                                                root.dragIntoFolder = false
                                             }
                                             if (!pinCard.isDragging) return
 
@@ -432,27 +563,41 @@ PlasmoidItem {
                                             const col = Math.max(0, Math.min(pinnedGridArea.cols - 1, Math.floor(p.x / pinnedGridArea.cellW)))
                                             const row = Math.max(0, Math.floor(p.y / pinnedGridArea.cellH))
                                             const idx = Math.max(0, Math.min(root.pinnedApps.length - 1, row * pinnedGridArea.cols + col))
-                                            if (idx !== root.dragHoverIndex) {
-                                                root.dragHoverIndex = idx
-                                            }
+
+                                            const localX = (p.x % pinnedGridArea.cellW) / pinnedGridArea.cellW
+                                            const localY = (p.y % pinnedGridArea.cellH) / pinnedGridArea.cellH
+                                            const inCenter = idx !== root.dragFromIndex && !modelData.isFolder && localX > 0.24 && localX < 0.76 && localY > 0.20 && localY < 0.80
+
+                                            root.dragHoverIndex = idx
+                                            root.dragIntoFolder = inCenter
                                         }
 
                                         onReleased: mouse => {
                                             if (pinCard.isDragging) {
                                                 const f = root.dragFromIndex
                                                 const t = root.dragHoverIndex
+                                                const into = root.dragIntoFolder
                                                 root.dragFromIndex = -1
                                                 root.dragHoverIndex = -1
-                                                if (f !== t) root.movePinned(f, t)
+                                                root.dragIntoFolder = false
+                                                if (f !== t) {
+                                                    if (into) root.createOrAddFolder(f, t)
+                                                    else root.movePinned(f, t)
+                                                }
                                             } else if (mouse.button === Qt.RightButton) {
                                                 root.togglePin(modelData.id)
                                             } else if (mouse.button === Qt.LeftButton) {
-                                                root.launchApp(modelData)
+                                                if (modelData.isFolder) {
+                                                    root.openFolderIndex = pinCard.realIdx
+                                                } else {
+                                                    root.launchApp(modelData)
+                                                }
                                             }
                                         }
 
                                         onCanceled: {
                                             root.dragFromIndex = -1
+                                            root.dragIntoFolder = false
                                             root.dragHoverIndex = -1
                                         }
                                     }
@@ -863,4 +1008,115 @@ PlasmoidItem {
             }
         }
     }
+
+    Rectangle {
+        id: folderBackdrop
+        anchors.fill: parent
+        z: 2000
+        visible: root.openFolderIndex >= 0 && root.openFolderIndex < root.pinnedApps.length && root.pinnedApps[root.openFolderIndex].isFolder
+        color: Qt.rgba(0, 0, 0, 0.55)
+        radius: 12
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.openFolderIndex = -1
+        }
+
+        Rectangle {
+            id: folderModal
+            width: Math.min(parent.width - 48, 380)
+            height: Math.min(parent.height - 64, 300)
+            anchors.centerIn: parent
+            radius: 12
+            color: Kirigami.Theme.backgroundColor
+            border.width: 1
+            border.color: Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.2)
+
+            MouseArea { anchors.fill: parent }
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 16
+                spacing: 12
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    QQC2.TextField {
+                        id: folderTitleField
+                        Layout.fillWidth: true
+                        font.pixelSize: 15
+                        font.bold: true
+                        text: folderBackdrop.visible ? root.pinnedApps[root.openFolderIndex].name : ""
+                        placeholderText: "Название папки"
+                        onAccepted: {
+                            root.renameFolder(root.openFolderIndex, text)
+                            focus = false
+                        }
+                        onEditingFinished: root.renameFolder(root.openFolderIndex, text)
+                    }
+
+                    QQC2.ToolButton {
+                        icon.name: "window-close"
+                        onClicked: root.openFolderIndex = -1
+                    }
+                }
+
+                GridView {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+clip: true
+cellWidth: Math.floor(width / 3)
+cellHeight: 82
+model: folderBackdrop.visible ? root.pinnedApps[root.openFolderIndex].children : new Array()
+delegate: Item {
+width: GridView.view.cellWidth - 4
+height: GridView.view.cellHeight - 4
+Rectangle {
+anchors.fill: parent
+radius: 8
+color: fItemMouse.containsMouse
+? Qt.rgba(Kirigami.Theme.textColor.r, Kirigami.Theme.textColor.g, Kirigami.Theme.textColor.b, 0.1)
+: "transparent"
+}
+ColumnLayout {
+anchors.fill: parent
+anchors.margins: 6
+spacing: 4
+Kirigami.Icon {
+Layout.alignment: Qt.AlignHCenter
+width: 32
+height: 32
+source: modelData.icon
+}
+PlasmaComponents.Label {
+Layout.fillWidth: true
+horizontalAlignment: Text.AlignHCenter
+text: modelData.name
+font.pixelSize: 11
+elide: Text.ElideRight
+}
+}
+MouseArea {
+id: fItemMouse
+anchors.fill: parent
+hoverEnabled: true
+acceptedButtons: Qt.LeftButton | Qt.RightButton
+cursorShape: Qt.PointingHandCursor
+onEntered: root.hoverHint = modelData.name + " (ЛКМ — открыть, ПКМ — вынести из папки)"
+onClicked: mouse => {
+if (mouse.button === Qt.RightButton) {
+root.removeFromFolder(root.openFolderIndex, modelData.id)
+} else {
+root.openFolderIndex = -1
+root.launchApp(modelData)
+}
+}
+}
+}
+}
+}
+}
+}
 }
