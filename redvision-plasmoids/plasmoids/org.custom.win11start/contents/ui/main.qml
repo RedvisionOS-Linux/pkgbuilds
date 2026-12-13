@@ -1008,10 +1008,9 @@ PlasmoidItem {
                 }
             }
         }
-    }
 
-    Rectangle {
-        id: folderBackdrop
+        Rectangle {
+            id: folderBackdrop
         anchors.fill: parent
         z: 2000
         visible: root.openFolderIndex >= 0 && root.openFolderIndex < root.pinnedApps.length && root.pinnedApps[root.openFolderIndex].isFolder
@@ -1112,6 +1111,7 @@ root.removeFromFolder(root.openFolderIndex, modelData.id)
 } else {
 root.openFolderIndex = -1
 root.launchApp(modelData)
+}
 }
 }
 }
