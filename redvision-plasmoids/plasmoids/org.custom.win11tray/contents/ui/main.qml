@@ -669,10 +669,10 @@ PlasmoidItem {
                         Rectangle {
                             anchors.fill: parent
                             radius: 6
-                            color: (itemDelegate.containsMouse || dragActive)
+                            color: (itemDelegate.containsMouse)
                                    ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.14)
                                    : "transparent"
-                            border.width: (itemDelegate.containsMouse || dragActive) ? 1 : 0
+                            border.width: (itemDelegate.containsMouse) ? 1 : 0
                             border.color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.45)
 
                             Behavior on color {
@@ -686,7 +686,7 @@ PlasmoidItem {
                             width: 20
                             height: 20
                             isMask: false
-                            opacity: dragActive ? 0.35 : 1.0
+                            opacity: 1.0
                             source: modelData.icon || "application-x-executable"
 
                             Behavior on opacity {

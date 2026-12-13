@@ -1,3 +1,4 @@
+import org.kde.coreaddons as KCoreAddons
 import QtQuick
 import QtCore
 import QtQuick.Layouts
@@ -910,12 +911,13 @@ PlasmoidItem {
                         clip: true
                         color: Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.25)
 
+                        KCoreAddons.KUser { id: kuserInfo }
                         Image {
                             id: userAvatarImg
                             anchors.fill: parent
-                            source: "file://" + StandardPaths.writableLocation(StandardPaths.HomeLocation).toString().replace("file://", "") + "/.face.icon"
+                            source: kuserInfo.faceIconUrl
                             fillMode: Image.PreserveAspectCrop
-                            visible: status === Image.Ready
+                            visible: source != "" && status === Image.Ready
                         }
 
                         Kirigami.Icon {

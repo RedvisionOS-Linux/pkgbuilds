@@ -396,7 +396,7 @@ PlasmoidItem {
                         }
 
                         PlasmaComponents.ToolTip {
-                            visible: containsMouse && mprisModel.rowCount() > 1
+                            visible: parent.containsMouse && mprisModel.rowCount() > 1
                             text: "Нажмите, чтобы переключить плеер (" + (mprisModel.currentIndex + 1) + "/" + mprisModel.rowCount() + ")"
                         }
 
