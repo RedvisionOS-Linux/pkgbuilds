@@ -3,6 +3,7 @@ name: Build Packages & Update Repo
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -10,36 +11,68 @@ jobs:
     container:
       image: archlinux:latest
     steps:
-      - name: Установка инструментов сборки
+      - name: Install build tools
         run: |
           pacman -Syu --noconfirm base-devel git cmake ninja extra-cmake-modules gettext kdecoration kcmutils kcolorscheme kconfig kcoreaddons kguiaddons ki18n kiconthemes kwindowsystem qt6-base qt6-svg
           useradd -m builder
           echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 
-      - name: Скачивание исходников pkgbuilds
+      - name: Checkout pkgbuilds
         uses: actions/checkout@v4
 
-      - name: Скачивание репозитория repo
+      - name: Clone repo
         run: |
-          git clone https://x-access-token:${{ secrets.REPO_TOKEN }}@github.com/RedvisionOS-Linux/repo /repo
-
+          git clone https://x-access-token:${{ secrets.REPO_TOKEN }}@https://github.com /repo
           mkdir -p /repo/x86_64
 
-      - name: Компиляция всех пакетов
+      - name: Build new and updated packages
         run: |
           chown -R builder:builder . /repo
           su builder -c '
+            export BUILDDIR=/tmp/makepkg-build
+            mkdir -p "$BUILDDIR"
+            FAILED_PKGS=""
+
             for dir in */; do
               if [ -f "${dir}PKGBUILD" ]; then
+                echo "=========================================="
+                echo "Checking package: $dir"
                 cd "$dir"
-                makepkg -d --noconfirm
-                cp *.pkg.tar.zst /repo/x86_64/
+
+                PKG_FILES=$(makepkg --packagelist)
+                NEED_BUILD=0
+                for pkg_path in $PKG_FILES; do
+                  pkg_name=$(basename "$pkg_path")
+                  if [ ! -f "/repo/x86_64/$pkg_name" ]; then
+                    NEED_BUILD=1
+                  fi
+                done
+
+                if [ "$NEED_BUILD" -eq 0 ]; then
+                  echo "Already exists in /repo/x86_64, skipping."
+                  cd ..
+                  continue
+                fi
+
+                echo "Building $dir..."
+                if makepkg -d --noconfirm; then
+                  cp -v *.pkg.tar.zst /repo/x86_64/
+                else
+                  echo "ERROR: Failed to build $dir"
+                  FAILED_PKGS="$FAILED_PKGS $dir"
+                fi
+
                 cd ..
               fi
             done
+
+            if [ -n "$FAILED_PKGS" ]; then
+              echo "Failed packages:$FAILED_PKGS"
+              exit 1
+            fi
           '
 
-      - name: Генерация db и files
+      - name: Generate db and files
         run: |
           cd /repo/x86_64
           rm -f redvision.db* redvision.files*
@@ -48,7 +81,7 @@ jobs:
           cp redvision.db.tar.gz redvision.db
           cp redvision.files.tar.gz redvision.files
 
-      - name: Отправка готовых файлов в repo
+      - name: Push updates to repo
         run: |
           git config --global --add safe.directory /repo
           cd /repo
@@ -57,4 +90,3 @@ jobs:
           git add .
           git commit -m "Build packages and update database" || exit 0
           git push
-
