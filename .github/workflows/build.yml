@@ -17,6 +17,9 @@ jobs:
           useradd -m builder
           echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 
+      - name: Checkout pkgbuilds
+        uses: actions/checkout@v4
+
       - name: Clone repo
         uses: actions/checkout@v4
         with:
