@@ -22,10 +22,12 @@ jobs:
         with:
           repository: ${{ github.repository_owner }}/repo
           token: ${{ secrets.REPO_TOKEN }}
-          path: /repo
+          path: repo
 
       - name: Prepare repo dir
-        run: mkdir -p /repo/x86_64
+        run: |
+          ln -s "$PWD/repo" /repo
+          mkdir -p /repo/x86_64
 
       - name: Build new and updated packages
         run: |
