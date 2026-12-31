@@ -1,13 +1,14 @@
 pkgname=redvision-grub-theme
 pkgver=1.2
-pkgrel=1
+pkgrel=2
 pkgdesc="Dark red graphic GRUB2 theme for Redvision OS"
 arch=('any')
 url="https://github.com/RedvisionOS-Linux"
 license=('MIT')
 depends=('grub')
-makedepends=('python' 'grub')
+makedepends=('python' 'grub' 'ttf-jetbrains-mono' 'ttf-dejavu')
 source=()
+options=(!debug)
 
 package() {
     local themedir="$pkgdir/usr/share/grub/themes/redvision"
@@ -21,11 +22,14 @@ package() {
     [ -z "$font_reg" ] && font_reg=$(find /usr/share/fonts -name "*.ttf" | head -n 1)
     [ -z "$font_bold" ] && font_bold="$font_reg"
 
-    if [ -n "$font_reg" ]; then
-        grub-mkfont -s 16 -o "$themedir/jetbrains-16.pf2" "$font_reg"
-        grub-mkfont -s 14 -o "$themedir/jetbrains-14.pf2" "$font_reg"
-        grub-mkfont -s 15 -o "$themedir/jetbrains-15.pf2" "$font_reg"
-        grub-mkfont -s 16 -b -o "$themedir/jetbrains-bold-16.pf2" "$font_bold"
-        grub-mkfont -s 28 -b -o "$themedir/jetbrains-bold-28.pf2" "$font_bold"
+    if [ -z "$font_reg" ]; then
+        echo "ERROR: no TTF fonts found for grub-mkfont" >&2
+        exit 1
     fi
+
+    grub-mkfont -s 16 -o "$themedir/jetbrains-16.pf2" "$font_reg"
+    grub-mkfont -s 14 -o "$themedir/jetbrains-14.pf2" "$font_reg"
+    grub-mkfont -s 15 -o "$themedir/jetbrains-15.pf2" "$font_reg"
+    grub-mkfont -s 16 -b -o "$themedir/jetbrains-bold-16.pf2" "$font_bold"
+    grub-mkfont -s 28 -b -o "$themedir/jetbrains-bold-28.pf2" "$font_bold"
 }

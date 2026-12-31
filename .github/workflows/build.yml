@@ -5,15 +5,25 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+concurrency:
+  group: pkgbuilds-repo-update
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     container:
       image: archlinux:latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Install build tools
         run: |
-          pacman -Syu --noconfirm base-devel git cmake ninja extra-cmake-modules gettext kdecoration kcmutils kcolorscheme kconfig kcoreaddons kguiaddons ki18n kiconthemes kwindowsystem qt6-base qt6-svg
+          set -euo pipefail
+          pacman -Syu --noconfirm --needed base-devel git
           useradd -m builder
           echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 
@@ -29,71 +39,146 @@ jobs:
 
       - name: Prepare repo dir
         run: |
-          ln -s "$PWD/repo" /repo
+          set -euo pipefail
+          if [ ! -e /repo ]; then
+            ln -s "$PWD/repo" /repo
+          fi
           mkdir -p /repo/x86_64
 
       - name: Build new and updated packages
         run: |
-          chown -R builder:builder . /repo
-          su builder -c '
-            export BUILDDIR=/tmp/makepkg-build
-            mkdir -p "$BUILDDIR"
-            FAILED_PKGS=""
+          set -euo pipefail
+          cat > /tmp/build-packages.sh <<'SCRIPT'
+          #!/usr/bin/env bash
+          set -euo pipefail
 
-            for dir in */; do
-              if [ -f "${dir}PKGBUILD" ]; then
-                echo "=========================================="
-                echo "Checking package: $dir"
-                cd "$dir"
+          if [ ! -f .gitignore ] || [ ! -d redvision-branding ]; then
+            echo "ERROR: not running from the pkgbuilds checkout ($PWD)" >&2
+            exit 1
+          fi
 
-                PKG_FILES=$(makepkg --packagelist)
-                NEED_BUILD=0
-                for pkg_path in $PKG_FILES; do
-                  pkg_name=$(basename "$pkg_path")
-                  if [ ! -f "/repo/x86_64/$pkg_name" ]; then
-                    NEED_BUILD=1
-                  fi
-                done
+          export BUILDDIR=/tmp/makepkg-build
+          mkdir -p "$BUILDDIR"
 
-                if [ "$NEED_BUILD" -eq 0 ]; then
-                  echo "Already exists in /repo/x86_64, skipping."
-                  cd ..
-                  continue
-                fi
+          ALLOWED_LIST=$(mktemp)
+          FAILED=()
 
-                echo "Building $dir..."
-                if makepkg -d --noconfirm; then
-                  cp -v *.pkg.tar.zst /repo/x86_64/
-                else
-                  echo "ERROR: Failed to build $dir"
-                  FAILED_PKGS="$FAILED_PKGS $dir"
-                fi
+          shopt -s nullglob
+          pkgbuilds=( */PKGBUILD )
+          if [ "${#pkgbuilds[@]}" -eq 0 ]; then
+            echo "ERROR: no PKGBUILDs found in $PWD" >&2
+            exit 1
+          fi
+          for pkgbuild in "${pkgbuilds[@]}"; do
+            dir=${pkgbuild%/PKGBUILD}
+            echo "=========================================="
+            echo "Checking package: $dir"
+            pushd "$dir" >/dev/null
 
-                cd ..
+            if ! pkg_files_output=$(makepkg --packagelist); then
+              echo "ERROR: makepkg --packagelist failed for $dir"
+              FAILED+=("$dir")
+              popd >/dev/null
+              continue
+            fi
+            if [ -z "$pkg_files_output" ]; then
+              echo "ERROR: no packages listed for $dir"
+              FAILED+=("$dir")
+              popd >/dev/null
+              continue
+            fi
+            mapfile -t pkg_files <<< "$pkg_files_output"
+            if [ "${#pkg_files[@]}" -eq 0 ]; then
+              echo "ERROR: no packages listed for $dir"
+              FAILED+=("$dir")
+              popd >/dev/null
+              continue
+            fi
+
+            for f in "${pkg_files[@]}"; do
+              basename "$f" >> "$ALLOWED_LIST"
+            done
+
+            need_build=0
+            for f in "${pkg_files[@]}"; do
+              if [ ! -f "/repo/x86_64/$(basename "$f")" ]; then
+                need_build=1
               fi
             done
 
-            if [ -n "$FAILED_PKGS" ]; then
-              echo "Failed packages:$FAILED_PKGS"
-              exit 1
+            if [ "$need_build" -eq 0 ]; then
+              echo "Already exists in /repo/x86_64, skipping."
+            else
+              echo "Building $dir..."
+              if makepkg --syncdeps --needed --noconfirm --cleanbuild; then
+                for f in "${pkg_files[@]}"; do
+                  if [ -f "$f" ]; then
+                    cp -v "$f" /repo/x86_64/
+                  else
+                    echo "ERROR: expected package was not produced: $f"
+                    FAILED+=("$dir")
+                  fi
+                done
+              else
+                echo "ERROR: Failed to build $dir"
+                FAILED+=("$dir")
+              fi
             fi
-          '
+
+            popd >/dev/null
+          done
+
+          if [ "${#FAILED[@]}" -gt 0 ]; then
+            echo "Failed packages: ${FAILED[*]}"
+            exit 1
+          fi
+
+          if [ ! -s "$ALLOWED_LIST" ]; then
+            echo "ERROR: allowed package list is empty, refusing to prune /repo/x86_64" >&2
+            exit 1
+          fi
+
+          echo "=========================================="
+          echo "Removing obsolete package files from /repo/x86_64"
+          cd /repo/x86_64
+          for f in *.pkg.tar.zst; do
+            if ! grep -qxF "$f" "$ALLOWED_LIST"; then
+              echo "  removing $f"
+              rm -f -- "$f" "$f.sig"
+            fi
+          done
+          SCRIPT
+          chmod +x /tmp/build-packages.sh
+          chown -R builder:builder "$PWD" /repo
+          su -s /bin/bash builder -c "cd '$PWD' && bash /tmp/build-packages.sh"
 
       - name: Generate db and files
         run: |
+          set -euo pipefail
           cd /repo/x86_64
           rm -f redvision.db* redvision.files*
-          repo-add redvision.db.tar.gz *.pkg.tar.zst
+          shopt -s nullglob
+          pkgs=( *.pkg.tar.zst )
+          if [ "${#pkgs[@]}" -eq 0 ]; then
+            echo "No packages to add to the repository" >&2
+            exit 1
+          fi
+          repo-add --quiet redvision.db.tar.gz "${pkgs[@]}"
           rm -f redvision.db redvision.files
           cp redvision.db.tar.gz redvision.db
           cp redvision.files.tar.gz redvision.files
 
       - name: Push updates to repo
         run: |
+          set -euo pipefail
           git config --global --add safe.directory /repo
           cd /repo
           git config user.name "GitHub Actions"
           git config user.email "actions@github.com"
-          git add .
-          git commit -m "Build packages and update database" || exit 0
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Repository is already up to date."
+            exit 0
+          fi
+          git commit -m "Build packages and update database"
           git push

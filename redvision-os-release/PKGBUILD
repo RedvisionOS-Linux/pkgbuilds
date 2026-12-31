@@ -1,17 +1,22 @@
 pkgname=redvision-os-release
 pkgver=1.3
-pkgrel=1
+pkgrel=2
 pkgdesc="Redvision OS identification files and fastfetch branding"
 arch=('any')
 url="https://github.com/RedvisionOS-Linux"
 license=('MIT')
 depends=('fastfetch' 'ttf-jetbrains-mono-nerd')
 install=redvision-os-release.install
-source=('os-release' 'redvision.ascii' 'fastfetch.jsonc')
-sha256sums=('SKIP' 'SKIP' 'SKIP')
+source=('os-release' 'redvision.ascii' 'fastfetch.jsonc' 'redvision-os-release.hook')
+sha256sums=('d89da4b8e1fe450777cba58897d8ec1c401f17d04db3a4ca196d684c1852d9be'
+            '20137a04ceeebc6841ee9d32d7a55c88ac7bfe9c7a6e1be791d73a226779e2ec'
+            '034050b2ff45d276fdf8ac210ebc6a742607b8288cb843f4c6498c64e73af208'
+            '95c4c6a70cee592740b25bdc43424c1bf902abeabb7ac8985c89a1e21ebd225e')
+options=(!debug)
 
 package() {
     install -Dm644 "$srcdir/os-release" "$pkgdir/usr/share/redvision/os-release"
     install -Dm644 "$srcdir/redvision.ascii" "$pkgdir/usr/share/redvision/redvision.ascii"
     install -Dm644 "$srcdir/fastfetch.jsonc" "$pkgdir/etc/skel/.config/fastfetch/config.jsonc"
+    install -Dm644 "$srcdir/redvision-os-release.hook" "$pkgdir/usr/share/libalpm/hooks/99-redvision-os-release.hook"
 }

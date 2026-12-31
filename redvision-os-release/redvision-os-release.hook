@@ -1,0 +1,12 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+Target = lsb-release
+Target = redvision-branding
+
+[Action]
+Description = Restoring Redvision OS identification in /usr/lib/os-release...
+When = PostTransaction
+Exec = /bin/sh -c 'cp -f /usr/share/redvision/os-release /usr/lib/os-release'

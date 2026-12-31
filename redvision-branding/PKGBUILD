@@ -1,26 +1,21 @@
 pkgname=redvision-branding
 pkgver=2.2
-pkgrel=26
-pkgdesc="System branding, RedWay & RedNya wallpapers, os-release and KDE logo for Redvision OS"
+pkgrel=27
+pkgdesc="Wallpapers, KDE look-and-feel, Aurorae decoration, color scheme and logo for Redvision OS"
 arch=('any')
+url="https://github.com/RedvisionOS-Linux/pkgbuilds"
 license=('GPL-3.0-or-later')
-source=('src/redvision-logo.svg'
-        'src/redvision.svg'
-        'src/os-release'
-        'src/kcm-about-distrorc'
-        'src/redvision-branding.hook')
-sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+# os-release is owned by redvision-os-release; both packages are installed in the ISO
+source=()
+options=(!debug)
 
 package() {
-    install -Dm644 "$srcdir/redvision-logo.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/redvision-logo.svg"
-    install -Dm644 "$srcdir/redvision.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/redvision.svg"
-    install -Dm644 "$srcdir/redvision-logo.svg" "$pkgdir/usr/share/pixmaps/redvision-logo.svg"
-    install -Dm644 "$srcdir/redvision.svg" "$pkgdir/usr/share/pixmaps/redvision.svg"
+    install -Dm644 "$startdir/src/redvision-logo.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/redvision-logo.svg"
+    install -Dm644 "$startdir/src/redvision.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/redvision.svg"
+    install -Dm644 "$startdir/src/redvision-logo.svg" "$pkgdir/usr/share/pixmaps/redvision-logo.svg"
+    install -Dm644 "$startdir/src/redvision.svg" "$pkgdir/usr/share/pixmaps/redvision.svg"
 
-    install -Dm644 "$srcdir/os-release" "$pkgdir/usr/share/redvision-branding/os-release"
-    install -Dm644 "$srcdir/os-release" "$pkgdir/usr/lib/os-release"
-    install -Dm644 "$srcdir/kcm-about-distrorc" "$pkgdir/etc/xdg/kcm-about-distrorc"
-    install -Dm644 "$srcdir/redvision-branding.hook" "$pkgdir/usr/share/libalpm/hooks/99-redvision-branding.hook"
+    install -Dm644 "$startdir/src/kcm-about-distrorc" "$pkgdir/etc/xdg/kcm-about-distrorc"
 
     mkdir -p "$pkgdir/usr/share/plasma/look-and-feel"
     cp -r "$startdir/src/look-and-feel/org.redvision.dark" "$pkgdir/usr/share/plasma/look-and-feel/"

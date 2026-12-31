@@ -7,6 +7,7 @@ url="https://github.com/RedvisionOS-Linux"
 license=('GPL3')
 depends=('python' 'python-pyqt6' 'networkmanager' 'plasma-desktop')
 source=()
+options=(!debug)
 
 package() {
     install -Dm755 "$startdir/src/redvision-oobe" "$pkgdir/usr/bin/redvision-oobe"

@@ -1,12 +1,15 @@
 pkgname=redvision-downloader
 pkgver=1.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Cross-platform OS Downloader and Bootable USB Writer for Redvision OS"
 arch=('any')
-url="github.com"
-license=('GPL-3.0')
+url="https://github.com/RedvisionOS-Linux/pkgbuilds"
+license=('GPL-3.0-or-later')
 depends=('python' 'python-pyqt6' 'util-linux' 'coreutils' 'polkit')
+source=()
+options=(!debug)
+
 package() {
-install -Dm755 "$startdir/src/redvision-downloader.py" "$pkgdir/usr/bin/redvision-downloader"
-install -Dm644 "$startdir/src/redvision-downloader.desktop" "$pkgdir/usr/share/applications/redvision-downloader.desktop"
+    install -Dm755 "$startdir/src/redvision-downloader.py" "$pkgdir/usr/bin/redvision-downloader"
+    install -Dm644 "$startdir/src/redvision-downloader.desktop" "$pkgdir/usr/share/applications/redvision-downloader.desktop"
 }

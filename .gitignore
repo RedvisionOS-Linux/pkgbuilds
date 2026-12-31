@@ -1,5 +1,10 @@
-*/src/
+# makepkg build artifacts (PKGBUILD sources in this repo live in src/, so it
+# must NOT be ignored; CI sets BUILDDIR=/tmp/makepkg-build to keep build trees
+# out of the checkout)
 */pkg/
-*.pkg.tar.zst
 klassy/klassy/
+*.pkg.tar.zst
+*.pkg.tar.zst.sig
+# python
 __pycache__/
+*.pyc
