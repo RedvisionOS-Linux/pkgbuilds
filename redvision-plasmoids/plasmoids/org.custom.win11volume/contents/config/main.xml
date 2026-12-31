@@ -8,9 +8,6 @@
     <entry name="showPlayer" type="Bool">
       <default>true</default>
     </entry>
-    <entry name="showVisualizer" type="Bool">
-      <default>true</default>
-    </entry>
     <entry name="showMic" type="Bool">
       <default>true</default>
     </entry>

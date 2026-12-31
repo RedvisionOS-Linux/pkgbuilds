@@ -1,4 +1,3 @@
-import org.kde.coreaddons as KCoreAddons
 import QtQuick
 import QtCore
 import QtQuick.Layouts
@@ -28,7 +27,7 @@ PlasmoidItem {
     property int folderDragFrom: -1
     property int folderDragHover: -1
 
-    readonly property string appsScriptPath: Qt.resolvedUrl("../scripts/win11-start-apps.py").toString().replace("file://", "")
+    readonly property string appsScriptPath: decodeURIComponent(Qt.resolvedUrl("../scripts/win11-start-apps.py").toString().replace("file://", ""))
     readonly property string defaultStartIcon: Qt.resolvedUrl("redvision.svg").toString()
 
     readonly property int currentPreset: Plasmoid.configuration.layoutPreset
@@ -304,6 +303,12 @@ PlasmoidItem {
         }
     }
 
+    onOpenFolderIndexChanged: {
+        if (openFolderIndex >= 0 && openFolderIndex < pinnedApps.length && pinnedApps[openFolderIndex].isFolder) {
+            folderTitleField.text = pinnedApps[openFolderIndex].name
+        }
+    }
+
     compactRepresentation: MouseArea {
         id: startBtnArea
         hoverEnabled: true
@@ -549,7 +554,7 @@ PlasmoidItem {
 
                                     MouseArea {
                                         id: pinMouse
-                                        preventStealing: root.dragFromIndex !== -1
+                                        preventStealing: true
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -587,7 +592,7 @@ PlasmoidItem {
 
                                             const localX = (p.x % pinnedGridArea.cellW) / pinnedGridArea.cellW
                                             const localY = (p.y % pinnedGridArea.cellH) / pinnedGridArea.cellH
-                                            const inCenter = idx !== root.dragFromIndex && !modelData.isFolder && localX > 0.24 && localX < 0.76 && localY > 0.20 && localY < 0.80
+                                            const inCenter = idx !== root.dragFromIndex && localX > 0.24 && localX < 0.76 && localY > 0.20 && localY < 0.80
 
                                             root.dragHoverIndex = idx
                                             root.dragIntoFolder = inCenter
@@ -1068,7 +1073,6 @@ PlasmoidItem {
                             Layout.fillWidth: true
                             font.pixelSize: 15
                             font.bold: true
-                            text: folderBackdrop.visible ? root.pinnedApps[root.openFolderIndex].name : ""
                             placeholderText: "Название папки"
                             onAccepted: {
                                 root.renameFolder(root.openFolderIndex, text)

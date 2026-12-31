@@ -6,7 +6,6 @@ import org.kde.kcmutils as KCM
 
 KCM.SimpleKCM {
     property alias cfg_showPlayer: playerCheck.checked
-    property alias cfg_showVisualizer: vizCheck.checked
     property alias cfg_showMic: micCheck.checked
     property alias cfg_showHud: hudCheck.checked
     property alias cfg_wheelStep: stepSpin.value
@@ -19,12 +18,6 @@ KCM.SimpleKCM {
         }
 
         QQC2.CheckBox {
-            id: vizCheck
-            text: "Живой визуализатор (cava) внутри карточки плеера"
-            enabled: playerCheck.checked
-        }
-
-        QQC2.CheckBox {
             id: micCheck
             text: "Показывать регулятор громкости микрофона"
         }
@@ -32,7 +25,7 @@ KCM.SimpleKCM {
         QQC2.CheckBox {
             id: hudCheck
             Kirigami.FormData.label: "Управление:"
-            text: "Показывать HUD-оверлей при прокрутке колесом мыши"
+            text: "Показывать OSD при прокрутке колесом мыши"
         }
 
         QQC2.SpinBox {

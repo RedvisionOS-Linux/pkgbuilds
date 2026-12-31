@@ -6,11 +6,11 @@
             }
         ],
         "Category": "Multimedia",
-        "Description": "Windows 11 style Volume, App Mixer, Mic, MPRIS Player & Cava Visualizer",
+        "Description": "Windows 11 style Volume, App Mixer, Mic and MPRIS Player",
         "Icon": "audio-volume-high",
         "Id": "org.custom.win11volume",
         "Name": "Win11 Volume & Mixer",
-        "Version": "7.0"
+        "Version": "7.1"
     },
     "X-Plasma-API-Minimum-Version": "6.0",
     "KPackageStructure": "Plasma/Applet"

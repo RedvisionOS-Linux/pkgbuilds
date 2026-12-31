@@ -22,7 +22,7 @@ KCM.SimpleKCM {
                 } catch (e) {}
             }
         }
-        Component.onCompleted: connectSource("cat /tmp/win11_tray_$(id -u).json 2>/dev/null || echo '[]'")
+        Component.onCompleted: connectSource("cat \"${XDG_RUNTIME_DIR:-/tmp}/win11_tray_$(id -u).json\" 2>/dev/null || echo '[]'")
     }
 
     function togglePin(itemId, checked) {

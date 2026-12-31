@@ -91,10 +91,18 @@ PlasmoidItem {
         Layout.preferredWidth: 340
         Layout.preferredHeight: 340
 
+        PlasmaCalendar.EventPluginsManager {
+            id: eventPluginsManager
+            enabledPlugins: []
+        }
+
         PlasmaCalendar.MonthView {
             id: monthView
             anchors.fill: parent
             anchors.margins: Kirigami.Units.smallSpacing
+            borderOpacity: 0.25
+            eventPluginsManager: eventPluginsManager
+            firstDayOfWeek: Qt.locale().firstDayOfWeek
             today: root.currentDateTime
         }
     }

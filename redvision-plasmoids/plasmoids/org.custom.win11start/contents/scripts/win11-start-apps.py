@@ -25,10 +25,24 @@ CAT_MAP = {
 }
 
 def get_lang_keys():
-    lang = os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "ru_RU"
-    base = lang.split(".")[0]
-    short = base.split("_")[0]
-    return [f"Name[{base}]", f"Name[{short}]", "Name"]
+    locales = []
+    for var in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+        val = os.environ.get(var, "")
+        if val:
+            locales.extend(val.split(":"))
+    if not locales:
+        locales = ["ru_RU"]
+    keys = []
+    for loc in locales:
+        loc = loc.split(".")[0].split("@")[0]
+        if not loc or loc in ("C", "POSIX"):
+            continue
+        base = loc.split("_")[0]
+        for key in (f"Name[{loc}]", f"Name[{base}]"):
+            if key not in keys:
+                keys.append(key)
+    keys.append("Name")
+    return keys
 
 def parse_desktop(path, name_keys):
     cp = configparser.ConfigParser(interpolation=None)
@@ -81,9 +95,10 @@ def main():
             for f in files:
                 if not f.endswith(".desktop") or f in seen:
                     continue
+                # A higher priority directory wins even if the entry is hidden
+                seen.add(f)
                 item = parse_desktop(os.path.join(root_dir, f), name_keys)
                 if item:
-                    seen.add(f)
                     apps.append(item)
     apps.sort(key=lambda x: x["name"].lower())
     print(json.dumps(apps, ensure_ascii=False))

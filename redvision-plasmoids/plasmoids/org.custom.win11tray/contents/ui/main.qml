@@ -20,6 +20,8 @@ PlasmoidItem {
     property var activeMenuItems: []
     property var activeMenuTarget: null
 
+    readonly property string bridgeScriptPath: decodeURIComponent(Qt.resolvedUrl("../scripts/win11-tray-bridge.py").toString().replace("file://", ""))
+
     readonly property var pinnedIds: {
         const raw = Plasmoid.configuration.pinnedIds || ""
         return raw.length > 0 ? raw.split(",").filter(s => s.length > 0) : []
@@ -87,7 +89,7 @@ PlasmoidItem {
 
     function triggerClick(itemData, btn, gx, gy) {
         if (!itemData) return
-        const cmd = "python3 '" + Qt.resolvedUrl("../scripts/win11-tray-bridge.py").toString().replace("file://", "") + "' --click " +
+        const cmd = "python3 '" + root.bridgeScriptPath + "' --click " +
                     shellQuote(itemData.service) + " " +
                     shellQuote(itemData.path) + " " +
                     shellQuote(btn) + " " + Math.round(gx) + " " + Math.round(gy)
@@ -99,7 +101,7 @@ PlasmoidItem {
         root.activeMenuTarget = itemData
         root.activeMenuItems = []
         if (itemData.menu && itemData.menu !== "" && itemData.menu !== "/") {
-            const cmd = "python3 '" + Qt.resolvedUrl("../scripts/win11-tray-bridge.py").toString().replace("file://", "") + "' --get-menu " +
+            const cmd = "python3 '" + root.bridgeScriptPath + "' --get-menu " +
                         shellQuote(itemData.service) + " " +
                         shellQuote(itemData.menu)
             menuFetcher.exec(cmd)
@@ -125,9 +127,23 @@ PlasmoidItem {
             }
         }
         function refresh() {
-            connectSource("cat /tmp/win11_tray_$(id -u).json 2>/dev/null || echo '[]'")
+            connectSource("cat \"${XDG_RUNTIME_DIR:-/tmp}/win11_tray_$(id -u).json\" 2>/dev/null || echo '[]'")
         }
     }
+
+    // The tray bridge must be running as a StatusNotifierHost; the bridge locks
+    // itself so repeated starts after plasmoid reloads are harmless
+    Plasma5Support.DataSource {
+        id: bridgeStarter
+        engine: "executable"
+        connectedSources: []
+        onNewData: (sourceName, data) => disconnectSource(sourceName)
+        function ensureRunning() {
+            connectSource("nohup python3 '" + root.bridgeScriptPath + "' --daemon </dev/null >/dev/null 2>&1 &")
+        }
+    }
+
+    Component.onCompleted: bridgeStarter.ensureRunning()
 
     // 2. Отдельный поток для загрузки пунктов dbusmenu по правому клику
     Plasma5Support.DataSource {
@@ -562,7 +578,7 @@ PlasmoidItem {
 
                         onClicked: {
                             if (root.activeMenuTarget) {
-                                const cmd = "python3 '" + Qt.resolvedUrl("../scripts/win11-tray-bridge.py").toString().replace("file://", "") + "' --menu-event " +
+                                const cmd = "python3 '" + root.bridgeScriptPath + "' --menu-event " +
                                             root.shellQuote(root.activeMenuTarget.service) + " " +
                                             root.shellQuote(root.activeMenuTarget.menu) + " " +
                                             modelData.id
@@ -631,13 +647,8 @@ PlasmoidItem {
                         Drag.hotSpot.y: 10
 
                         Drag.onDragFinished: dropAction => {
-                            const wasId = root.draggingHiddenId
                             itemDelegate.dragActive = false
                             root.draggingHiddenId = ""
-                            if (dropAction === Qt.IgnoreAction && wasId !== "") {
-                                root.pinItem(wasId)
-                                root.expanded = false
-                            }
                         }
                     }
 

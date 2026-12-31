@@ -3,6 +3,7 @@ import os
 import sys
 import json
 import time
+import fcntl
 import tempfile
 import hashlib
 import dbus
@@ -14,9 +15,23 @@ DBusGMainLoop(set_as_default=True)
 bus = dbus.SessionBus()
 
 UID = os.getuid()
-STATE_FILE = os.path.join(tempfile.gettempdir(), f"win11_tray_{UID}.json")
-ICON_DIR = os.path.join(tempfile.gettempdir(), f"win11_tray_icons_{UID}")
+RUNTIME_DIR = os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir()
+STATE_FILE = os.path.join(RUNTIME_DIR, f"win11_tray_{UID}.json")
+ICON_DIR = os.path.join(RUNTIME_DIR, f"win11_tray_icons_{UID}")
+LOCK_FILE = os.path.join(RUNTIME_DIR, f"win11_tray_{UID}.lock")
 os.makedirs(ICON_DIR, exist_ok=True)
+
+
+def acquire_single_instance():
+    fd = os.open(LOCK_FILE, os.O_CREAT | os.O_RDWR, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        os.close(fd)
+        return None
+    os.ftruncate(fd, 0)
+    os.write(fd, str(os.getpid()).encode("ascii"))
+    return fd
 
 def save_argb_icon(pixmap_array, item_id):
     if not pixmap_array:
@@ -178,31 +193,38 @@ def trigger_menu_item(service, menu_path, item_id):
     except Exception:
         pass
 
-if len(sys.argv) > 1:
-    mode = sys.argv[1]
-    if mode == "--click" and len(sys.argv) >= 5:
-        service, path, btn = sys.argv[2], sys.argv[3], sys.argv[4]
-        gx = int(float(sys.argv[5])) if len(sys.argv) > 5 else 0
-        gy = int(float(sys.argv[6])) if len(sys.argv) > 6 else 0
-        try:
-            obj = bus.get_object(service, path)
-            sni = dbus.Interface(obj, "org.kde.StatusNotifierItem")
-            if btn == "left":
-                sni.Activate(gx, gy)
-            elif btn == "middle":
-                sni.SecondaryActivate(gx, gy)
-            elif btn == "right":
-                sni.ContextMenu(gx, gy)
-        except Exception:
-            pass
-        sys.exit(0)
-    elif mode == "--get-menu" and len(sys.argv) >= 4:
-        items = parse_dbusmenu(sys.argv[2], sys.argv[3])
-        print(json.dumps(items, ensure_ascii=False))
-        sys.exit(0)
-    elif mode == "--menu-event" and len(sys.argv) >= 5:
-        trigger_menu_item(sys.argv[2], sys.argv[3], sys.argv[4])
-        sys.exit(0)
+mode = sys.argv[1] if len(sys.argv) > 1 else "--daemon"
+if mode == "--click" and len(sys.argv) >= 5:
+    service, path, btn = sys.argv[2], sys.argv[3], sys.argv[4]
+    gx = int(float(sys.argv[5])) if len(sys.argv) > 5 else 0
+    gy = int(float(sys.argv[6])) if len(sys.argv) > 6 else 0
+    try:
+        obj = bus.get_object(service, path)
+        sni = dbus.Interface(obj, "org.kde.StatusNotifierItem")
+        if btn == "left":
+            sni.Activate(gx, gy)
+        elif btn == "middle":
+            sni.SecondaryActivate(gx, gy)
+        elif btn == "right":
+            sni.ContextMenu(gx, gy)
+    except Exception:
+        pass
+    sys.exit(0)
+elif mode == "--get-menu" and len(sys.argv) >= 4:
+    items = parse_dbusmenu(sys.argv[2], sys.argv[3])
+    print(json.dumps(items, ensure_ascii=False))
+    sys.exit(0)
+elif mode == "--menu-event" and len(sys.argv) >= 5:
+    trigger_menu_item(sys.argv[2], sys.argv[3], sys.argv[4])
+    sys.exit(0)
+elif mode != "--daemon":
+    sys.stderr.write("usage: win11-tray-bridge.py [--daemon | --click SERVICE PATH BUTTON [X Y] | --get-menu SERVICE MENU | --menu-event SERVICE MENU ID]\n")
+    sys.exit(2)
+
+# Only one daemon may own the StatusNotifierHost registration
+_lock_fd = acquire_single_instance()
+if _lock_fd is None:
+    sys.exit(0)
 
 host_name = f"org.kde.StatusNotifierHost-{os.getpid()}"
 bus_name = dbus.service.BusName(host_name, bus)
